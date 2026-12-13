@@ -1,15 +1,6 @@
 name: Frontend Checks
 
 on:
-  push:
-    branches:
-      - external-connectors
-    paths:
-      - "Frontend/**"
-      - "Services.Manga/openapi/**"
-      - "Services.Tasks/openapi/**"
-      - "Services.Notifications/openapi/**"
-      - ".github/workflows/unit_tests-frontend.yml"
   pull_request:
 
 jobs:

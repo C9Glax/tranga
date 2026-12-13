@@ -1,15 +1,6 @@
 name: Extensions Unit Tests
 
 on:
-  push:
-    branches:
-      - external-connectors
-    paths:
-      - "Common/**"
-      - "Extensions/**"
-      - "Extensions.Tests/**"
-      - "GeneratedExtensionClient/**"
-      - ".github/workflows/unit_tests-extensions.yml"
   pull_request:
 
 jobs:

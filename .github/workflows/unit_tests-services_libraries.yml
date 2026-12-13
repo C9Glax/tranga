@@ -1,18 +1,6 @@
 name: Libraries Service Unit Tests
 
 on:
-  push:
-    branches:
-      - external-connectors
-    paths:
-      - "Common/**"
-      - "Common.Database/**"
-      - "Common.Services/**"
-      - "Extensions/**"
-      - "GeneratedExtensionClient/**"
-      - "Services.Libraries/**"
-      - "Services.Libraries.Tests/**"
-      - ".github/workflows/unit_tests-services_libraries.yml"
   pull_request:
 
 jobs:
