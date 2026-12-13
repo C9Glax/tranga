@@ -34,7 +34,7 @@
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="Npgsql" Version="10.0.4" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
-        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
         <PackageReference Include="Soenneker.Utils.String.NeedlemanWunsch" Version="4.0.1012" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
         <PackageReference Include="Swashbuckle.AspNetCore.Newtonsoft" Version="10.3.1" />

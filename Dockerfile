@@ -24,7 +24,8 @@ RUN dotnet restore /src/API/API.csproj
 
 COPY . /src/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish /src/API/API.csproj -c Release --property:OutputPath=/publish -maxcpucount:1 --no-cache
+    --mount=type=secret,id=sixlabors_lic \
+    dotnet publish /src/API/API.csproj -c Release --property:OutputPath=/publish -maxcpucount:1 --no-cache /p:SixLaborsLicenseFile=/run/secrets/sixlabors_lic
 
 FROM base AS runtime
 WORKDIR /publish
