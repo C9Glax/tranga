@@ -19,6 +19,9 @@ jobs:
         with:
           dotnet-version: '9.x'
 
+      - name: Write SixLabors license
+        run: echo "${{ secrets.SIXLABORS_LICENSE_B64 }}" | base64 -d > API/sixlabors.lic
+
       - name: Restore dependencies
         run: dotnet restore ./Tranga.sln
 
