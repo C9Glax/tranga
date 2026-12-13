@@ -27,7 +27,7 @@ jobs:
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # full history + tags so GitInfo (Common.Services/Service.cs) can derive an accurate version/commit
           fetch-depth: 0
