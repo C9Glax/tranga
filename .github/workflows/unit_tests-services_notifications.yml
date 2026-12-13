@@ -1,18 +1,6 @@
 name: Notifications Service Unit Tests
 
 on:
-  push:
-    branches:
-      - external-connectors
-    paths:
-      - "Common/**"
-      - "Common.Database/**"
-      - "Common.Services/**"
-      - "Extensions/**"
-      - "GeneratedExtensionClient/**"
-      - "Services.Notifications/**"
-      - "Services.Notifications.Tests/**"
-      - ".github/workflows/unit_tests-services_notifications.yml"
   pull_request:
 
 jobs:

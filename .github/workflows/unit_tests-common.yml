@@ -1,13 +1,6 @@
 name: Common Unit Tests
 
 on:
-  push:
-    branches:
-      - external-connectors
-    paths:
-      - "Common/**"
-      - "Common.Tests/**"
-      - ".github/workflows/unit_tests-common.yml"
   pull_request:
 
 jobs:
