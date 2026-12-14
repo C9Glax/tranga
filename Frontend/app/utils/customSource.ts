@@ -21,6 +21,9 @@ export type CustomSourceTestState = {
 /** What the website answers with: HTML pages (CSS selectors / XPath) or the JSON of an API (paths). */
 export type CustomSourceFormat = 'html' | 'json';
 
+/** How a page is requested. */
+export type CustomSourceMethod = 'get' | 'post';
+
 /** One selector field as the form edits it: every part is a plain string (empty = not set). */
 export type CustomSourceField = { selector: string; attribute: string; regex: string; replacement: string };
 
@@ -40,6 +43,7 @@ export type CustomSourceDefinition = {
     series: { urlTemplate: string; cover: CustomSourceField };
     chapters: {
         urlTemplate: string;
+        method: CustomSourceMethod;
         itemSelector: string;
         url: CustomSourceField;
         number: CustomSourceField;
@@ -68,6 +72,7 @@ export const emptyCustomSource = (): CustomSourceDefinition => ({
     series: { urlTemplate: '{url}', cover: emptyField() },
     chapters: {
         urlTemplate: '{url}',
+        method: 'get',
         itemSelector: '',
         url: emptyField(),
         number: emptyField(),
@@ -112,6 +117,7 @@ export const normalizeCustomSource = (source: ServicesMangaSelectorDownloaderDef
         series: { urlTemplate: source.series?.urlTemplate ?? defaults.series.urlTemplate, cover: field(source.series?.cover) },
         chapters: {
             urlTemplate: source.chapters?.urlTemplate ?? defaults.chapters.urlTemplate,
+            method: String(source.chapters?.method ?? '').toLowerCase() === 'post' ? 'post' : 'get',
             itemSelector: source.chapters?.itemSelector ?? '',
             url: field(source.chapters?.url),
             number: field(source.chapters?.number),
@@ -198,6 +204,7 @@ export const customSourceForApi = (source: CustomSourceDefinition): ServicesMang
         series: { urlTemplate: source.series.urlTemplate.trim(), cover: fieldForApi(source.series.cover) },
         chapters: {
             urlTemplate: source.chapters.urlTemplate.trim(),
+            method: source.chapters.method,
             itemSelector: source.chapters.itemSelector.trim(),
             url: fieldForApi(source.chapters.url),
             number: fieldForApi(source.chapters.number),

@@ -229,6 +229,12 @@
                                     class="w-full" />
                             </UFormField>
                             <UFormField
+                                :label="$t('customSource.chapters.method')"
+                                name="chapters.method"
+                                :description="$t('customSource.chapters.methodDescription')">
+                                <USelect v-model="state.chapters.method" :items="methodItems" class="w-32 font-mono" />
+                            </UFormField>
+                            <UFormField
                                 :label="texts.chapterItemLabel"
                                 name="chapters.itemSelector"
                                 required
@@ -619,6 +625,12 @@ const exampleItems = computed<DropdownMenuItem[]>(() =>
         },
     })),
 );
+
+// the names of the HTTP methods are the same in every language
+const methodItems = [
+    { value: 'get', label: 'GET' },
+    { value: 'post', label: 'POST' },
+];
 
 // ----------------------------------------------------------------------- format (HTML or JSON)
 const isJson = computed(() => state.value.format === 'json');

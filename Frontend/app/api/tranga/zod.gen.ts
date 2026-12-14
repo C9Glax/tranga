@@ -226,6 +226,13 @@ export const zServicesMangaManga = z.object({
 
 export type ServicesMangaMangaZodType = z.infer<typeof zServicesMangaManga>;
 
+/**
+ * The HTTP method a page is requested with.
+ */
+export const zServicesMangaRequestMethod = z.enum(['get', 'post']);
+
+export type ServicesMangaRequestMethodZodType = z.infer<typeof zServicesMangaRequestMethod>;
+
 export const zServicesMangaSearchQuery = z.object({
     title: z.nullish(z.string()),
     tags: z.nullish(z.array(z.string())),
@@ -314,6 +321,7 @@ export type ServicesMangaSelectorFieldZodType = z.infer<typeof zServicesMangaSel
  */
 export const zServicesMangaChaptersSpec = z.object({
     urlTemplate: z.optional(z.string()),
+    method: z.optional(zServicesMangaRequestMethod),
     itemSelector: z.optional(z.string()),
     url: z.optional(zServicesMangaSelectorField),
     number: z.optional(zServicesMangaSelectorField),

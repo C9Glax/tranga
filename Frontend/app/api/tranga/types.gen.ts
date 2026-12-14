@@ -24,6 +24,12 @@ export type ServicesMangaChaptersSpec = {
      */
     urlTemplate?: string;
     /**
+     * How the chapter list is requested, including its further pages (SelectorField ChaptersSpec.NextPage): `get` (the default)
+     * or `post`, for websites whose list only answers to a `POST`. A redirect turns a `POST` into a
+     * `GET`, so string ChaptersSpec.UrlTemplate has to be the final address.
+     */
+    method?: ServicesMangaRequestMethod;
+    /**
      * Selects one element per chapter.
      */
     itemSelector?: string;
@@ -228,6 +234,11 @@ export type ServicesMangaPostSearchMangaDownloadLinksRequest = { searchTerm: nul
 export type ServicesMangaPostSearchMangaRequest = { searchQuery: ServicesMangaSearchQuery; metadataExtensionIds: null | Array<string> };
 
 export type ServicesMangaReleaseStatus = 'Ongoing' | 'Complete' | 'Hiatus' | 'Cancelled';
+
+/**
+ * The HTTP method a page is requested with.
+ */
+export type ServicesMangaRequestMethod = 'get' | 'post';
 
 export type ServicesMangaSearchQuery = {
     title?: null | string;

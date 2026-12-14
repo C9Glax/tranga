@@ -356,6 +356,56 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
     }
 
     [Fact]
+    public async Task ChapterListCanBeRequestedWithAPost()
+    {
+        _site
+            .Html("/series/1", "<p>the series page has no chapters</p>")
+            .Html("/series/1/ajax", """
+                <ul class="chapters"><li><a href="/chapter/2">Chapter 2</a></li></ul><a class="next" href="/series/1/ajax?t=2">next</a>
+                """)
+            .Html("/series/1/ajax?t=2", """<ul class="chapters"><li><a href="/chapter/1">Chapter 1</a></li></ul>""");
+        SelectorDownloaderDefinition definition = Definition() with
+        {
+            Chapters = Definition().Chapters with
+            {
+                UrlTemplate = "{url}/ajax",
+                Method = RequestMethod.Post,
+                NextPage = new SelectorField { Selector = "a.next", Attribute = "href" }
+            }
+        };
+
+        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), ct);
+
+        Assert.NotNull(chapters);
+        Assert.Equal(["2", "1"], chapters.Select(c => c.Number));
+        Assert.Equal(["/series/1/ajax", "/series/1/ajax?t=2"], _site.Requests.Select(r => r.PathAndQuery));
+        Assert.All(_site.Requests, r =>
+        {
+            Assert.Equal("POST", r.Method);
+            Assert.Equal("application/x-www-form-urlencoded", r.ContentType);
+            Assert.Equal(0, r.ContentLength);
+        });
+    }
+
+    [Fact]
+    public async Task APostedChapterListLeavesTheOtherStepsOnGet()
+    {
+        _site
+            .Html("/search?q=x", "<p>nothing</p>")
+            .Html("/series/1", "<p>nothing</p>");
+        SelectorDownloaderDefinition definition = Definition() with
+        {
+            Chapters = Definition().Chapters with { Method = RequestMethod.Post }
+        };
+        SelectorDownloadExtension extension = Extension(definition);
+
+        await extension.TestSearchAsync("x", ct);
+        await extension.TestImagesAsync($"{_site.BaseUrl}/series/1", ct);
+
+        Assert.Equal(["GET", "GET"], _site.Requests.Select(r => r.Method));
+    }
+
+    [Fact]
     public async Task ChaptersOfASeriesThatDoesNotMatchThePatternAreNull()
     {
         SelectorDownloaderDefinition definition = Definition() with
@@ -734,6 +784,22 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
         Assert.Equal("Five", row["title"]);
         Assert.Equal($"{_site.BaseUrl}/chapter/5", row["url"]);
         Assert.NotNull(row["date"]);
+    }
+
+    [Fact]
+    public async Task TestChaptersUsesTheMethodOfTheChapterList()
+    {
+        _site.Html("/series/1", """<ul class="chapters"><li><a href="/chapter/5">Chapter 5</a></li></ul>""");
+        SelectorDownloaderDefinition definition = Definition() with
+        {
+            Chapters = Definition().Chapters with { Method = RequestMethod.Post }
+        };
+
+        StepTestResult result = await Extension(definition).TestChaptersAsync($"{_site.BaseUrl}/series/1", ct);
+
+        Assert.Null(result.Error);
+        Assert.Equal("5", Assert.Single(result.Rows)["number"]);
+        Assert.Equal("POST", Assert.Single(_site.Requests).Method);
     }
 
     [Fact]
