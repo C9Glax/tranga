@@ -535,6 +535,8 @@
             "intro": "Lists the chapters of a series.",
             "urlLabel": "Chapter list URL",
             "urlDescription": "{url} is the series link. Named groups of the series URL pattern can be used too, e.g. {example}",
+            "method": "Request method",
+            "methodDescription": "GET for almost every website. Choose POST when the chapter list only answers to it, e.g. a WordPress \"Madara\" site whose series page shows a loading spinner instead of chapters.",
             "link": "Chapter link",
             "number": "Chapter number",
             "title": "Chapter title",

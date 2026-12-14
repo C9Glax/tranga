@@ -304,7 +304,7 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
         Uri? next = firstUrl;
         for (int pages = 0; next is not null && pages < MaxChapterPages && visited.Add(next.ToString()); pages++)
         {
-            if (await TryFetchPage(next, ct) is not { Root: { } root } page)
+            if (await TryFetchPage(next, ct, _definition.Chapters.Method) is not { Root: { } root } page)
                 return pages == 0 ? null : chapters;
 
             chapters.AddRange(ParseChapterItems(root, page.Url, variables).Items);
@@ -545,7 +545,7 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
             {
                 ["number"] = c.Number, ["title"] = c.Title, ["url"] = c.Url, ["date"] = c.ReleaseDate?.ToString("u")
             }), "URL or chapter number");
-        });
+        }, _definition.Chapters.Method);
     }
 
     /// <summary>
@@ -601,7 +601,8 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     }
 
     private async Task<StepTestResult> TestStep(Uri url, CancellationToken ct,
-        Func<ISourceNode, Uri, (int Matched, int Missing, int Count, IEnumerable<Dictionary<string, string?>> Rows, string MissingWhat)> parse)
+        Func<ISourceNode, Uri, (int Matched, int Missing, int Count, IEnumerable<Dictionary<string, string?>> Rows, string MissingWhat)> parse,
+        RequestMethod method = RequestMethod.Get)
     {
         List<string> warnings = [];
         if (_definition.UseFlareSolverr && _options.FlareSolverrUrl is null)
@@ -610,7 +611,7 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
         try
         {
             bool json = _definition.Format == SourceFormat.Json;
-            using HttpRequestMessage request = CreateRequest(url, null, api: json);
+            using HttpRequestMessage request = CreateRequest(url, null, api: json, method: method);
             using HttpResponseMessage response = await ClientFor(url).SendAsync(request, ct);
             int status = (int)response.StatusCode;
             if (!response.IsSuccessStatusCode)
@@ -680,9 +681,13 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     /// <param name="url">What to request</param>
     /// <param name="referer">Sent as <c>Referer</c>, when given</param>
     /// <param name="api">The request goes to a JSON API: asks for JSON, unless the definition sets its own <c>Accept</c> header</param>
-    private HttpRequestMessage CreateRequest(Uri url, string? referer, bool api = false)
+    /// <param name="method">A <c>POST</c> is sent with an empty form body</param>
+    private HttpRequestMessage CreateRequest(Uri url, string? referer, bool api = false, RequestMethod method = RequestMethod.Get)
     {
-        HttpRequestMessage request = new(HttpMethod.Get, url);
+        HttpRequestMessage request = new(method == RequestMethod.Post ? HttpMethod.Post : HttpMethod.Get, url);
+        // FlareSolverr only takes a POST that says it carries a form, so there is an (empty) one.
+        if (method == RequestMethod.Post)
+            request.Content = new FormUrlEncodedContent([]);
         if (referer is not null)
             request.Headers.Referrer = Uri.TryCreate(referer, UriKind.Absolute, out Uri? referrer) ? referrer : null;
         if (api && !_definition.Headers.Keys.Any(name => name.Equals("Accept", StringComparison.OrdinalIgnoreCase)))
@@ -711,11 +716,11 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     /// Downloads and parses a page (HTML) or an answer of the API (JSON). Null when the request failed (blocked host,
     /// network error, non-success status) or the answer is not in the format of the source.
     /// </summary>
-    private async Task<FetchedPage?> TryFetchPage(Uri url, CancellationToken ct)
+    private async Task<FetchedPage?> TryFetchPage(Uri url, CancellationToken ct, RequestMethod method = RequestMethod.Get)
     {
         try
         {
-            using HttpRequestMessage request = CreateRequest(url, null, api: _definition.Format == SourceFormat.Json);
+            using HttpRequestMessage request = CreateRequest(url, null, api: _definition.Format == SourceFormat.Json, method: method);
             using HttpResponseMessage response = await ClientFor(url).SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
                 return null;

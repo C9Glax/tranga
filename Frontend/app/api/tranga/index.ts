@@ -310,6 +310,7 @@ export type {
     ServicesMangaPostSearchMangaDownloadLinksRequest,
     ServicesMangaPostSearchMangaRequest,
     ServicesMangaReleaseStatus,
+    ServicesMangaRequestMethod,
     ServicesMangaSearchQuery,
     ServicesMangaSearchSpec,
     ServicesMangaSelectorDownloaderDefinition,

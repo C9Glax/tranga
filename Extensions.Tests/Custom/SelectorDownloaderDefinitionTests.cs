@@ -400,6 +400,27 @@ public sealed class SelectorDownloaderDefinitionTests
         SelectorDownloaderJson.Deserialize($$"""{"name":"X","baseUrl":"https://x.test","format":{{format}}}"""));
 
     [Fact]
+    public void AChapterListWithoutAMethodIsRequestedWithGet() => Assert.Equal(RequestMethod.Get,
+        SelectorDownloaderJson.Deserialize("""{"name":"X","chapters":{"itemSelector":"li"}}""")!.Chapters.Method);
+
+    [Fact]
+    public void TheMethodIsReadAndWrittenInLowerCase()
+    {
+        SelectorDownloaderDefinition definition =
+            SelectorDownloaderJson.Deserialize("""{"name":"X","chapters":{"method":"post"}}""")!;
+
+        Assert.Equal(RequestMethod.Post, definition.Chapters.Method);
+        Assert.Contains("\"method\":\"post\"", SelectorDownloaderJson.Serialize(definition));
+    }
+
+    [Theory]
+    [InlineData("\"put\"")]
+    [InlineData("\"POST\"")] // the names are exactly get and post
+    [InlineData("1")]
+    public void AnUnknownMethodIsNotADefinition(string method) => Assert.Null(
+        SelectorDownloaderJson.Deserialize($$"""{"name":"X","chapters":{"method":{{method}} } }"""));
+
+    [Fact]
     public void AJsonSourceIsCheckedAsPathsNotSelectors()
     {
         SelectorDownloaderDefinition definition = ValidJson;

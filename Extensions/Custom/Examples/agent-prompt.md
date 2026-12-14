@@ -89,6 +89,7 @@ with example values for an `html` source:
   },
   "chapters": {
     "urlTemplate": "/series/{id}/chapters",
+    "method": "get",
     "itemSelector": "ul.chapters li",
     "url": { "selector": "a", "attribute": "href" },
     "number": { "selector": "a", "regex": "Chapter (\\d+(?:\\.\\d+)?)" },
@@ -182,6 +183,11 @@ about the page of the series.
 
 - `urlTemplate`: the address that lists the chapters. `{url}` is the series URL, the named groups of
   `seriesUrlPattern` (for example `{id}`) are available too. Defaults to `{url}`.
+- `method`: `get` (the default) or `post`. Use `post` when the list only answers to one: the series page shows a
+  loading spinner where the chapters belong, and the browser's network tab shows a `POST` for them (websites built on
+  the WordPress theme "Madara" do this at `…/ajax/chapters/`). Tranga sends an empty form, so a list that needs data
+  in the body cannot be loaded. Give the final address in `urlTemplate` (a redirect turns the `POST` into a `GET`),
+  and check it with `curl -X POST -H 'Content-Length: 0'`. The further pages of `nextPage` are requested the same way.
 - `itemSelector`: one item per chapter. `url` is required: the address of the chapter page.
 - `number`: the chapter number. The **first number** in the extracted text is used (`Chapter 12.5` becomes `12.5`);
   chapters without a number are skipped. `html`: when unused, the item's text is searched; if the number is only in
@@ -246,8 +252,9 @@ a sensible order, images that are the actual pages (not thumbnails, logos or ads
    with several languages, pages that only work with FlareSolverr, a chapter list that is paginated, ...), and
    anything that cannot be done with the available fields.
 
-If the website cannot be described with these fields (logins, DRM, an API that needs a signed token or a `POST`,
-image addresses that have to be computed), say so and explain why, instead of guessing.
+If the website cannot be described with these fields (logins, DRM, an API that needs a signed token, a `POST` for
+anything but the chapter list or one that has to carry data, image addresses that have to be computed), say so and
+explain why, instead of guessing.
 
 ## Examples
 

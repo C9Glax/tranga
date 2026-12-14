@@ -22,6 +22,23 @@ public enum SourceFormat
 /// <summary>Reads and writes a <see cref="SourceFormat"/> as text, never as a number.</summary>
 public sealed class SourceFormatJsonConverter() : JsonStringEnumConverter<SourceFormat>(namingPolicy: null, allowIntegerValues: false);
 
+/// <summary>The HTTP method a page is requested with.</summary>
+/// <remarks>Written and read as <c>"get"</c> / <c>"post"</c>, in exactly this spelling.</remarks>
+[JsonConverter(typeof(RequestMethodJsonConverter))]
+public enum RequestMethod
+{
+    /// <summary>A plain page request.</summary>
+    [JsonStringEnumMemberName("get")]
+    Get,
+
+    /// <summary>A <c>POST</c> with an empty form body, for addresses that only answer to one.</summary>
+    [JsonStringEnumMemberName("post")]
+    Post
+}
+
+/// <summary>Reads and writes a <see cref="RequestMethod"/> as text, never as a number.</summary>
+public sealed class RequestMethodJsonConverter() : JsonStringEnumConverter<RequestMethod>(namingPolicy: null, allowIntegerValues: false);
+
 /// <summary>
 /// The general settings of a user-defined download source (the website itself, not how to scrape it). They validate
 /// themselves (<see cref="IValidatableObject"/>), so whoever receives one - an API endpoint, the test of a single step,
@@ -397,6 +414,13 @@ public sealed record ChaptersSpec
     /// </summary>
     public string UrlTemplate { get; init; } = "{url}";
 
+    /// <summary>
+    /// How the chapter list is requested, including its further pages (<see cref="NextPage"/>): <c>get</c> (the default)
+    /// or <c>post</c>, for websites whose list only answers to a <c>POST</c>. A redirect turns a <c>POST</c> into a
+    /// <c>GET</c>, so <see cref="UrlTemplate"/> has to be the final address.
+    /// </summary>
+    public RequestMethod Method { get; init; } = RequestMethod.Get;
+
     /// <summary>Selects one element per chapter.</summary>
     public string ItemSelector { get; init; } = "";
 
@@ -429,6 +453,7 @@ public sealed record ChaptersSpec
     /// </summary>
     public IEnumerable<ValidationResult> Validate(string member, SourceFormat format, IEnumerable<string> seriesUrlGroups) => SelectorValidation
         .Template($"{member}.{nameof(UrlTemplate)}", "Chapter list URL", UrlTemplate, ["url", .. seriesUrlGroups], required: true)
+        .Concat(Enum.IsDefined(Method) ? [] : [new ValidationResult("Chapter list method must be get or post.", [$"{member}.{nameof(Method)}"])])
         .Concat(SelectorValidation.Selector($"{member}.{nameof(ItemSelector)}", "Chapter item selector", ItemSelector, format, required: true))
         .Concat(SelectorValidation.Field($"{member}.{nameof(Url)}", "Chapter URL", Url, format, required: true))
         // A JSON item is an object and has no text of its own to look for a number in.

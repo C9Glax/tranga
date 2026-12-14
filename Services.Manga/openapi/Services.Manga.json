@@ -1441,6 +1441,10 @@
             "type": "string",
             "description": "URL of the page that lists the chapters. `{url}` is the series URL; the named groups of\nstring? SelectorDownloaderSettings.SeriesUrlPattern are available too, e.g.\n`https://example.com/series/{id}/chapters`."
           },
+          "method": {
+            "description": "How the chapter list is requested, including its further pages (SelectorField ChaptersSpec.NextPage): `get` (the default)\nor `post`, for websites whose list only answers to a `POST`. A redirect turns a `POST` into a\n`GET`, so string ChaptersSpec.UrlTemplate has to be the final address.",
+            "$ref": "#/components/schemas/RequestMethod"
+          },
           "itemSelector": {
             "type": "string",
             "description": "Selects one element per chapter."
@@ -2229,6 +2233,13 @@
           "Cancelled",
           null
         ]
+      },
+      "RequestMethod": {
+        "enum": [
+          "get",
+          "post"
+        ],
+        "description": "The HTTP method a page is requested with."
       },
       "SearchQuery": {
         "type": "object",
