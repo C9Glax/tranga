@@ -15,7 +15,7 @@ test('adds a custom source from an example', async ({ page, api }) => {
     await page.getByRole('link', { name: 'Add custom source' }).click();
     await page.getByRole('button', { name: 'Start from an example' }).click();
     await page.getByRole('menuitem', { name: /weebcentral/i }).click();
-    await expect(toasts(page).filter({ hasText: 'Loaded example' }).first()).toBeVisible();
+    await expect(toasts(page).filter({ hasText: 'Loaded example' })).toHaveCount(1);
     await page.getByLabel('Name', { exact: true }).fill('WeebCentral');
     await screenshot(page, 'settings-sources-new');
 

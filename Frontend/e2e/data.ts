@@ -12,9 +12,6 @@ import type {
     ServicesTasksTaskState,
 } from '../app/api/tranga/types.gen';
 
-/** The time the browser believes it is, so relative times ("5 minutes ago") do not change. */
-export const now = new Date('2026-01-15T12:00:00Z');
-
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 const svg = (width: number, height: number, content: string) =>
@@ -120,14 +117,15 @@ export const searchResults: ServicesMangaMetadata[] = [
     metadata(4, 'Lantern Street Bakery', 'The only bakery that opens at midnight has unusual regulars.'),
 ];
 
-const ago = (seconds: number) => new Date(now.getTime() - seconds * 1000).toISOString();
-
-const periodicTask = (n: number, taskTypeName: string, lastRun: number, interval: string): ServicesTasksTask => ({
+const periodicTask = (n: number, taskTypeName: string, minutesAgo: number, interval: string): ServicesTasksTask => ({
     taskId: id(500 + n),
     taskTypeId: id(600 + n),
     taskTypeName,
     taskType: 'PeriodicTask',
-    lastRun: ago(lastRun),
+    // relative to when the answer is sent, so "5 minutes ago" stays that however long the run has been going
+    get lastRun() {
+        return new Date(Date.now() - minutesAgo * 60_000).toISOString();
+    },
     status: 'Completed',
     interval,
 });
@@ -146,7 +144,7 @@ const downloadTask = (n: number, number: string, status: ServicesTasksTaskState)
 export const tasks: ServicesTasksTask[] = [
     downloadTask(1, '12', 'Running'),
     downloadTask(2, '13', 'Queued'),
-    periodicTask(1, 'PeriodicMangaChapterFetcherTask', 5 * 60, '03:00:00'),
-    periodicTask(2, 'MissingChapterScanTask', 15, '00:01:00'),
-    periodicTask(3, 'DbFileCleanupTask', 20 * 60, '01:00:00'),
+    periodicTask(1, 'PeriodicMangaChapterFetcherTask', 5, '03:00:00'),
+    periodicTask(2, 'MissingChapterScanTask', 2, '00:10:00'),
+    periodicTask(3, 'DbFileCleanupTask', 20, '01:00:00'),
 ];
