@@ -1,0 +1,17 @@
+// The tests are not part of the Nuxt app, so `nuxt typecheck` does not see them (see the typecheck script).
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "module": "preserve",
+        "moduleResolution": "bundler",
+        "lib": ["esnext", "dom", "dom.iterable"],
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        // no Node types: installing them changes what `setInterval` returns in the app's typecheck
+        "types": []
+    },
+    "include": ["./**/*.ts"]
+}
