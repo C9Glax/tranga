@@ -1,0 +1,82 @@
+name: Frontend E2E and Screenshots
+
+on:
+  pull_request:
+    paths:
+      - 'Frontend/**'
+      - '.github/workflows/e2e-frontend.yml'
+
+concurrency:
+  group: e2e-frontend-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E tests and screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # the branch itself instead of the merge commit, the screenshots are committed to it
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.head_ref }}
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: Frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./Frontend
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: ./Frontend
+      - name: Run e2e tests and update the screenshots
+        run: npm run screenshots
+        working-directory: ./Frontend
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            Frontend/playwright-report
+            Frontend/test-results
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: Screenshots
+
+  commit:
+    # separate, so that nothing installed from npm ever runs with a token that can push
+    name: Commit changed screenshots
+    needs: e2e
+    # the token of a pull request from a fork cannot push
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - name: Download screenshots
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: Screenshots
+      - name: Commit and push
+        run: |
+          git add Screenshots
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update README screenshots'
+          git push

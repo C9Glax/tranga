@@ -8,10 +8,11 @@
         "preview": "nuxt preview",
         "postinstall": "nuxt prepare",
         "lint": "eslint .",
-        "typecheck": "nuxt typecheck",
+        "typecheck": "nuxt typecheck && tsc -p e2e",
         "prettier": "prettier . --write",
         "openapi-ts": "openapi-ts --file app/api/config.ts",
-        "screenshots": "node scripts/screenshots.mjs"
+        "test:e2e": "playwright test --ignore-snapshots",
+        "screenshots": "playwright test --update-snapshots=changed"
     },
     "dependencies": {
         "@iconify-json/lucide": "^1.2.98",
@@ -27,11 +28,11 @@
         "@hey-api/openapi-ts": "0.94.5",
         "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
         "@nuxt/eslint": "^1.15.2",
+        "@playwright/test": "^1.66.1",
         "@vue/eslint-config-prettier": "^10.2.0",
         "eslint": "^10.0.3",
         "git-describe": "^4.1.1",
         "h3": "^1.15.11",
-        "playwright": "^1.65.1",
         "prettier": "^3.8.1",
         "typescript": "^5.9.3",
         "vue-tsc": "~3.2"
