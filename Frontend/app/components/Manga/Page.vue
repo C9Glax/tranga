@@ -105,8 +105,11 @@ const toggleMonitored = async () => {
 
 const { metadataExtensions } = await useMetadataExtensions();
 
-const { data: libraryMappings } = useTranga<GetLibrariesMappingsByMangaIdResponse>(() => `/libraries/mappings/${props.manga?.mangaId}`, {
-    key: ApiKeys.Libraries.Mapping(props.manga?.mangaId ?? ''),
+// from the route: `manga` can still be loading when this runs, and the key is only read once
+const mangaId = useRoute().params.mangaId as string;
+
+const { data: libraryMappings } = useTranga<GetLibrariesMappingsByMangaIdResponse>(`/libraries/mappings/${mangaId}`, {
+    key: ApiKeys.Libraries.Mapping(mangaId),
 });
 
 const navigation = computed((): TrangaPageTitleProps => {
