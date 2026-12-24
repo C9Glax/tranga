@@ -1,15 +1,18 @@
-/** `test` with the mocked API and a fixed clock, and the helper that takes the README screenshots. */
+/**
+ * `test` with the mocked API, and the helper that takes the README screenshots.
+ *
+ * Do not freeze the clock (`page.clock.setFixedTime`): Vue compares `Date.now()` to tell whether a listener was attached
+ * before an event happened, and skips handlers when time stands still.
+ */
 import { test as base, expect, type Page } from '@playwright/test';
-import { now } from './data';
 import { mockApi, type MockApi } from './mockApi';
 
 export { expect };
 
 export const test = base.extend<{ api: MockApi }>({
     api: [
-        async ({ context, page, baseURL }, use) => {
+        async ({ context, baseURL }, use) => {
             const api = await mockApi(context, new URL(baseURL!).origin);
-            await page.clock.setFixedTime(now);
             // the guided tour of a first visit would cover the pages
             await context.addInitScript(() => localStorage.setItem('tranga-tour-first-download-seen', 'true'));
             await use(api);
