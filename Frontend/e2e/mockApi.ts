@@ -57,8 +57,6 @@ export async function mockApi(context: BrowserContext, origin: string) {
         },
         'GET /libraries': () => [],
         'GET /libraries/mappings/{id}': () => [],
-        // the manga page asks before it knows which manga it shows
-        'GET /libraries/mappings/undefined': () => [],
         'GET /tasks': () => tasks,
     };
 
