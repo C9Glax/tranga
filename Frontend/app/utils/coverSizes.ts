@@ -4,7 +4,7 @@ export interface CoverSize {
 }
 
 export const COVER_SIZES = {
-    tiny: { width: 24, height: 36 }, // Manga/Search.vue command-palette icon
+    thumbnail: { width: 128, height: 192 }, // Manga/Search.vue command-palette row, shown at half size for high-DPI
     card: { width: 240, height: 360 }, // Manga/List.vue grid card, Manga/MergeConfirm.vue preview
     hero: { width: 256, height: 384 }, // Manga/Page.vue and Metadata/Page.vue hero
     blogCard: { width: 360, height: 249 }, // Metadata/ListCard.vue, DownloadLink/ListCard.vue (13:9 UBlogPost header)
