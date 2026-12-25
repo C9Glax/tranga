@@ -58,6 +58,8 @@ export async function mockApi(context: BrowserContext, origin: string) {
         'GET /libraries': () => [],
         'GET /libraries/mappings/{id}': () => [],
         'GET /tasks': () => tasks,
+        'GET /tasks/{id}': (_, taskId) => tasks.find((t) => t.taskId === taskId),
+        'GET /tasks/{id}/logs': () => [],
     };
 
     await context.route('**/*', async (route) => {
