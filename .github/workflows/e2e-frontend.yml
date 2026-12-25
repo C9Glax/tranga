@@ -1,21 +1,41 @@
 name: Frontend E2E and Screenshots
 
 on:
-  pull_request:
-    paths:
-      - 'Frontend/**'
-      - '.github/workflows/e2e-frontend.yml'
-
-concurrency:
-  group: e2e-frontend-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  workflow_call:
+    outputs:
+      committed:
+        description: "'true' if new screenshots were pushed to the branch"
+        value: ${{ jobs.commit.outputs.committed }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    # a called workflow cannot filter by paths itself
+    name: Look for frontend changes
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Compare with the base branch
+        id: diff
+        # HEAD is the merge commit of the pull request, its first parent the base branch
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- Frontend .github/workflows/e2e-frontend.yml; then
+            echo 'frontend=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'frontend=true' >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
     name: E2E tests and screenshots
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,21 +82,44 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      # missing for Dependabot and until the app is set up, GITHUB_TOKEN pushes then
+      HAS_APP_KEY: ${{ secrets.SCREENSHOTS_APP_PRIVATE_KEY != '' }}
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
     steps:
+      # A push with GITHUB_TOKEN starts the checks only once someone approves them, a push by an app starts them right
+      # away. The app needs "Contents: read and write" and to be installed on this repository.
+      - name: Create a token for the screenshot app
+        id: app-token
+        if: env.HAS_APP_KEY == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SCREENSHOTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SCREENSHOTS_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
+          token: ${{ steps.app-token.outputs.token || github.token }}
       - name: Download screenshots
         uses: actions/download-artifact@v8
         with:
           name: screenshots
           path: Screenshots
       - name: Commit and push
+        id: commit
         run: |
           git add Screenshots
           if git diff --cached --quiet; then exit 0; fi
+          # changed again right after being committed: they differ on every run, committing would loop forever
+          if [ "$(git log -1 --format='%an %s')" = 'github-actions[bot] Update README screenshots' ]; then
+            echo '::warning::The screenshots changed again right after they were committed, not committing them'
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update README screenshots'
           git push
+          echo 'committed=true' >> "$GITHUB_OUTPUT"

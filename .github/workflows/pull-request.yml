@@ -1,0 +1,62 @@
+name: Pull Request
+
+on:
+  pull_request:
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# The screenshots run first. If they push a commit, the other checks are skipped here and run on that commit instead, so
+# they do not run twice. `!cancelled()` keeps a failed screenshot run from skipping them: GitHub counts a skipped
+# required check as passed.
+jobs:
+  screenshots:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/e2e-frontend.yml
+    secrets: inherit
+
+  frontend:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-frontend.yml
+
+  common:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-common.yml
+    secrets: inherit
+
+  extensions:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-extensions.yml
+    secrets: inherit
+
+  libraries:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-services_libraries.yml
+    secrets: inherit
+
+  manga:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-services_manga.yml
+    secrets: inherit
+
+  notifications:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-services_notifications.yml
+    secrets: inherit
+
+  tasks:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.outputs.committed != 'true' }}
+    uses: ./.github/workflows/unit_tests-services_tasks.yml
+    secrets: inherit

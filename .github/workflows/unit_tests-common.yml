@@ -1,7 +1,7 @@
 name: Common Unit Tests
 
 on:
-  pull_request:
+  workflow_call:
 
 jobs:
   build:
