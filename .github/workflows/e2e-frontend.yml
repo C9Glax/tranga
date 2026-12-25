@@ -1,21 +1,41 @@
 name: Frontend E2E and Screenshots
 
 on:
-  pull_request:
-    paths:
-      - 'Frontend/**'
-      - '.github/workflows/e2e-frontend.yml'
-
-concurrency:
-  group: e2e-frontend-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  workflow_call:
+    outputs:
+      committed:
+        description: "'true' if new screenshots were pushed to the branch"
+        value: ${{ jobs.commit.outputs.committed }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    # a called workflow cannot filter by paths itself
+    name: Look for frontend changes
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Compare with the base branch
+        id: diff
+        # HEAD is the merge commit of the pull request, its first parent the base branch
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- Frontend .github/workflows/e2e-frontend.yml; then
+            echo 'frontend=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'frontend=true' >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
     name: E2E tests and screenshots
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,6 +82,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -73,6 +95,7 @@ jobs:
           name: screenshots
           path: Screenshots
       - name: Commit and push
+        id: commit
         run: |
           git add Screenshots
           if git diff --cached --quiet; then exit 0; fi
@@ -80,3 +103,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update README screenshots'
           git push
+          echo 'committed=true' >> "$GITHUB_OUTPUT"
