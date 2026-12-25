@@ -511,12 +511,6 @@
             }
         },
         "filters": {
-            "manga": "Manga",
-            "allMangas": "Alle Manga",
-            "type": "Typ",
-            "allTypes": "Alle Typen",
-            "state": "Status",
-            "allStates": "Alle Status",
             "activeDownloads": "Aktive Downloads"
         },
         "lastRun": "Letzte Ausführung",
