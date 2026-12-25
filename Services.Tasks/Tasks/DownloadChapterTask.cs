@@ -48,6 +48,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
             is not { } chapter)
         {
             logger.LogError("Could not find Chapter {ChapterId}", ChapterId);
+            HasFailed = true;
             return;
         }
 
@@ -60,6 +61,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         if (chapter.DownloadLinks!.MinBy(d => d.Priority) is not { } link)
         {
             logger.LogWarning("Chapter {ChapterId} has no DownloadLinks.", ChapterId);
+            HasFailed = true;
             return;
         }
         logger.LogDebug(
@@ -69,6 +71,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         {
             logger.LogError("Could not find {ExtensionType} {DownloadExtension}",
                 nameof(IDownloadExtension), link.DownloadExtension);
+            HasFailed = true;
             return;
         }
 
@@ -89,6 +92,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         {
             logger.LogError("Could not get images of Chapter {Number} via {DownloadExtension} {Identifier} ({Url})!",
                 chapter.Number, extension.Name, link.Identifier, link.Url);
+            HasFailed = true;
             return;
         }
         logger.LogDebug("Got {ImageCount} images.", images.Count);
@@ -97,6 +101,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         if (await _ctx.GetManga(MangaId, stoppingToken) is not { Metadata: { Series: { } seriesName } })
         {
             logger.LogError("Could not get Manga {MangaId} with chosen Metadata Series (needed for directory name)!", MangaId);
+            HasFailed = true;
             return;
         }
 

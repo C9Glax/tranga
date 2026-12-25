@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Services.Manga.Database;
 using Services.Tasks.Tasks;
+using Services.Tasks.TaskTypes;
 using Services.Tasks.Tests.Helpers;
 
 namespace Services.Tasks.Tests.Tasks;
@@ -40,6 +41,21 @@ public class BackfillComicInfoTaskTests : TrangaTest
 
         byte[] bytes = await File.ReadAllBytesAsync(Path.Join(dbFile.Path, dbFile.Name), ct);
         Assert.Equal(originalContentHash, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)));
+        Assert.Equal(TaskState.Completed, task.Status);
+    }
+
+    [Fact]
+    public async Task RunAsync_EndsFailed_WhenArchiveCannotBeLoaded()
+    {
+        IServiceProvider services = MangaContextFactory.CreateServices();
+        (DbFile dbFile, string _) = await SeedDownloadedChapter(services, "Series Name", volume: "1", number: "4", title: "Title", withComicInfo: false);
+        File.Delete(Path.Join(dbFile.Path, dbFile.Name));
+
+        using IServiceScope scope = services.CreateScope();
+        BackfillComicInfoTask task = new();
+        await task.ExecuteAsync(scope, NoOpLogger.Instance, ct);
+
+        Assert.Equal(TaskState.Failed, task.Status);
     }
 
     private async Task<(DbFile File, string OriginalContentHash)> SeedDownloadedChapter(

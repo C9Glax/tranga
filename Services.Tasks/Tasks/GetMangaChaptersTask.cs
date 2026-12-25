@@ -25,6 +25,7 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
         if (await _ctx.Mangas.Include(m => m.DownloadLinks).SingleOrDefaultAsync(m => m.MangaId == MangaId, stoppingToken) is not { } manga)
         {
             logger.LogError("Could not find Manga {MangaId}", MangaId);
+            HasFailed = true;
             return;
         }
 
@@ -39,6 +40,7 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
         {
             logger.LogError("Could not find {ExtensionType} {DownloadExtension} of Manga {MangaId}",
                 nameof(IDownloadExtension), link.DownloadExtension, MangaId);
+            HasFailed = true;
             return;
         }
 
@@ -59,6 +61,7 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
         {
             logger.LogError("Could not get chapters of Manga {MangaId} via {DownloadExtension} {Identifier} ({Url})!",
                 MangaId, extension.Name, link.Identifier, link.Url);
+            HasFailed = true;
             return;
         }
         logger.LogDebug("Got {ChapterCount} chapters...", chapters.Count);

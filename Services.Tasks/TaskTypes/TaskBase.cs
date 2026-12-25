@@ -50,6 +50,12 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
     /// </summary>
     internal virtual IReadOnlyCollection<Guid> DependsOnTaskTypeIds { get; } = [];
 
+    /// <summary>
+    /// Set by <see cref="RunAsync"/> when it gave up, or left work undone, and has logged why. The Task then ends as
+    /// <see cref="TaskState.Failed"/> without an exception.
+    /// </summary>
+    protected bool HasFailed { private get; set; }
+
     internal virtual async Task ExecuteAsync(IServiceScope scope, ILogger logger, CancellationToken stoppingToken)
     {
         Status = TaskState.Running;
@@ -64,8 +70,9 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
 
             // TODO Publish a "TaskRunningEvent"
 
+            HasFailed = false;
             await RunAsync(scope, logger, stoppingToken);
-            Status = TaskState.Completed;
+            Status = HasFailed ? TaskState.Failed : TaskState.Completed;
         }
         catch
         {
@@ -133,7 +140,7 @@ public enum TaskState : byte
     /// </summary>
     Completed = 4,
     /// <summary>
-    /// Finished with an exception.
+    /// Threw, or could not do (all of) its work; the Task's log says why.
     /// </summary>
     Failed = 5
 }

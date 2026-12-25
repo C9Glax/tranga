@@ -1,8 +1,10 @@
 using Common.Tests;
 using Extensions.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Services.Manga.Database;
 using Services.Tasks.Tasks;
+using Services.Tasks.TaskTypes;
 using Services.Tasks.Tests.Helpers;
 
 namespace Services.Tasks.Tests.Tasks;
@@ -29,6 +31,32 @@ public class GetMangaChaptersTaskTests : TrangaTest
             await GetMangaChaptersTask.MergeChaptersAsync(ctx, manga, infos, NoOpLogger.Instance, ct);
         await ctx.SaveChangesAsync(ct);
         return (chapters, links, skipped);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_UnknownManga_EndsFailed()
+    {
+        using IServiceScope scope = MangaContextFactory.CreateServices().CreateScope();
+        GetMangaChaptersTask task = new(Guid.CreateVersion7());
+
+        await task.ExecuteAsync(scope, NoOpLogger.Instance, ct);
+
+        Assert.Equal(TaskState.Failed, task.Status);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_NoMatchedDownloadLink_EndsCompleted()
+    {
+        using IServiceScope scope = MangaContextFactory.CreateServices().CreateScope();
+        MangaContext ctx = scope.ServiceProvider.GetRequiredService<MangaContext>();
+        DbManga manga = new() { Monitored = true };
+        await ctx.Mangas.AddAsync(manga, ct);
+        await ctx.SaveChangesAsync(ct);
+        GetMangaChaptersTask task = new(manga.MangaId);
+
+        await task.ExecuteAsync(scope, NoOpLogger.Instance, ct);
+
+        Assert.Equal(TaskState.Completed, task.Status);
     }
 
     [Fact]

@@ -49,6 +49,7 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
             {
                 logger.LogWarning("Could not resolve series name for Manga {chapter.MangaId}, skipping Chapter {chapter.ChapterId}.",
                     chapter.MangaId, chapter.ChapterId);
+                HasFailed = true;
                 skipped++;
                 continue;
             }
@@ -57,6 +58,7 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
             if (await _ctx.Files.FirstOrDefaultAsync(f => f.FileId == fileId, stoppingToken) is not { } dbFile)
             {
                 logger.LogWarning("Could not find File {FileId} of Chapter {ChapterId}, skipping.", fileId, chapter.ChapterId);
+                HasFailed = true;
                 skipped++;
                 continue;
             }
@@ -81,7 +83,7 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
     }
 
     /// <returns><see langword="true"/> if the archive was rewritten with a new <c>ComicInfo.xml</c> entry.</returns>
-    private static async Task<bool> PatchComicInfo(DbFile dbFile, DbChapter chapter, string seriesName, ILogger logger, CancellationToken ct)
+    private async Task<bool> PatchComicInfo(DbFile dbFile, DbChapter chapter, string seriesName, ILogger logger, CancellationToken ct)
     {
         MemoryStream content;
         try
@@ -92,6 +94,7 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
         {
             logger.LogWarning(e, "Could not load File {dbFile.FullPath} for Chapter {chapter.ChapterId}, skipping.",
                 dbFile.FullPath, chapter.ChapterId);
+            HasFailed = true;
             return false;
         }
 
