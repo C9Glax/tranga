@@ -1,15 +1,18 @@
 <template>
     <TrangaPage rimless>
         <div class="m-4 px-4 flex flex-wrap gap-2" role="group" :aria-label="$t('tasks.filters.presets')">
-            <UButton
+            <UBadge
                 v-for="preset in presetOptions"
                 :key="preset.value"
+                as="button"
+                type="button"
                 :label="preset.label"
-                :color="activePreset === preset.value ? 'primary' : 'neutral'"
-                :variant="activePreset === preset.value ? 'solid' : 'outline'"
+                :icon="preset.icon"
+                :color="preset.color"
+                :variant="activePreset === preset.value ? 'solid' : 'subtle'"
                 :aria-pressed="activePreset === preset.value"
-                size="sm"
-                class="rounded-full"
+                size="lg"
+                class="rounded-full cursor-pointer"
                 @click="togglePreset(preset.value)" />
         </div>
         <div class="w-full h-full p-0 m-0">
@@ -137,12 +140,30 @@ const stateOptions = computed((): { label: string; description: string; value: S
 
 // Presets combine Type + State filters for common views. Derived from (not stored separately
 // from) the type/state query params, so the tags stay in sync however those get set.
-const presetOptions = computed((): { label: string; value: string; taskTypes: string[]; taskStates: ServicesTasksTaskState[] }[] => [
+type Preset = {
+    label: string;
+    value: string;
+    icon: string;
+    color: 'info' | 'error';
+    taskTypes: string[];
+    taskStates: ServicesTasksTaskState[];
+};
+const presetOptions = computed((): Preset[] => [
     {
         label: t('tasks.filters.activeDownloads'),
         value: 'active-downloads',
+        icon: 'i-lucide-download',
+        color: 'info',
         taskTypes: ['DownloadChapterTask'],
         taskStates: ['Queued', 'Pending', 'Running'],
+    },
+    {
+        label: t('tasks.filters.failedTasks'),
+        value: 'failed-tasks',
+        icon: 'i-lucide-circle-x',
+        color: 'error',
+        taskTypes: [],
+        taskStates: ['Failed'],
     },
 ]);
 

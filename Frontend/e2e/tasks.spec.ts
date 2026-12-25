@@ -30,6 +30,16 @@ test('filters from the column headers and the preset tags', async ({ page }) => 
     await preset.click();
     await expect(page).toHaveURL(/\/tasks$/);
 
+    // another preset replaces the filters of the one before
+    const failed = page.getByRole('button', { name: 'Failed Tasks' });
+    await preset.click();
+    await failed.click();
+    await expect(page).toHaveURL(/\/tasks\?state=Failed$/);
+    await expect(failed).toHaveAttribute('aria-pressed', 'true');
+    await expect(preset).toHaveAttribute('aria-pressed', 'false');
+    await failed.click();
+    await expect(page).toHaveURL(/\/tasks$/);
+
     // the list stays open to pick several
     await page.getByRole('columnheader', { name: 'State' }).getByRole('button').click();
     await page.getByRole('option', { name: 'Failed' }).click();
