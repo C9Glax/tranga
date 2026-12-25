@@ -6,8 +6,16 @@
         :columns="columns"
         :loading="loading && !tasks"
         :meta="rowMeta"
+        :ui="{ tr: 'data-[selectable=true]:cursor-pointer' }"
         sticky
-        class="w-full h-full">
+        class="w-full h-full"
+        @select="onSelect">
+        <!-- The page owns the filters, they are only placed in the headers here. -->
+        <template #expand-header><slot name="expand-header" /></template>
+        <template #type-header><slot name="type-header" /></template>
+        <template #state-header><slot name="state-header" /></template>
+        <template #manga-header><slot name="manga-header" /></template>
+
         <template #expand-cell="{ row }">
             <UButton
                 v-if="isGroupRow(row.original)"
@@ -92,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ServicesTasksChapterSummary, ServicesTasksMangaSummary, ServicesTasksTask, ServicesTasksTaskState } from '~/api/tranga';
+import type { ServicesTasksChapterSummary, ServicesTasksMangaSummary, ServicesTasksTask } from '~/api/tranga';
 import type { TableColumn } from '@nuxt/ui/components/Table.vue';
 import type { Column, Row, SortingState } from '@tanstack/vue-table';
 
@@ -126,6 +134,12 @@ const toggleGroup = (mangaId: string) => {
     if (next.has(mangaId)) next.delete(mangaId);
     else next.add(mangaId);
     expandedGroups.value = next;
+};
+
+// Clicks on buttons and links inside a row do not get here (UTable ignores them).
+const onSelect = (_: Event, row: Row<DisplayRow>) => {
+    if (isGroupRow(row.original)) toggleGroup(row.original.mangaId);
+    else navigateTo(`/tasks/${row.original.taskId}`);
 };
 
 // Order is set server-side (newest TaskId first) so that batches stay stable for infinite scroll,
@@ -182,19 +196,7 @@ defineExpose({ tableRef });
 
 const sorting = ref<SortingState>([]);
 
-const STATE_SORT_ORDER: Record<ServicesTasksTaskState, number> = { Failed: 0, Completed: 1, Running: 2, Queued: 3, Blocked: 4, Pending: 5 };
-
-// A group row sorts by the most urgent state/soonest next run/latest last run among its tasks.
-const rowState = (row: DisplayRow): ServicesTasksTaskState | undefined =>
-    isGroupRow(row)
-        ? row.tasks.reduce<ServicesTasksTaskState | undefined>(
-              (worst, t) => (!worst || STATE_SORT_ORDER[t.status] < STATE_SORT_ORDER[worst] ? t.status : worst),
-              undefined,
-          )
-        : row.status;
-
-const rowChapterNumber = (row: DisplayRow): string | null => (!isGroupRow(row) && 'chapter' in row ? row.chapter.number : null);
-
+// A group row sorts by the soonest next run/latest last run among its tasks.
 const rowLastRun = (row: DisplayRow): string | null =>
     isGroupRow(row)
         ? row.tasks.reduce<string | null>((latest, t) => (t.lastRun && (!latest || t.lastRun > latest) ? t.lastRun : latest), null)
@@ -207,19 +209,6 @@ const rowNextRun = (row: DisplayRow): Date | undefined =>
               return next && (!soonest || next < soonest) ? next : soonest;
           }, undefined)
         : nextRun(row);
-
-// Compares chapter numbers numerically when possible, falls back to string compare, nulls sort last.
-const compareChapterNumber = (a: string | null, b: string | null): number => {
-    if (a === b) return 0;
-    if (a === null) return 1;
-    if (b === null) return -1;
-
-    const numberA = parseFloat(a);
-    const numberB = parseFloat(b);
-    if (!isNaN(numberA) && !isNaN(numberB)) return numberA - numberB;
-
-    return a.localeCompare(b);
-};
 
 // Nulls/undefined sort last regardless of the current sort direction.
 const compareNullableDate = (a: Date | string | null | undefined, b: Date | string | null | undefined): number => {
@@ -250,24 +239,9 @@ const sortableHeader = (label: string) => {
 const columns = computed((): TableColumn<DisplayRow>[] => [
     { accessorKey: 'expand', header: '', enableSorting: false },
     { accessorKey: 'type', header: t('tasks.columns.type'), enableSorting: false },
-    {
-        accessorKey: 'state',
-        header: sortableHeader(t('tasks.columns.state')),
-        sortingFn: (rowA, rowB) => {
-            const a = rowState(rowA.original);
-            const b = rowState(rowB.original);
-            if (a === undefined && b === undefined) return 0;
-            if (a === undefined) return 1;
-            if (b === undefined) return -1;
-            return STATE_SORT_ORDER[a] - STATE_SORT_ORDER[b];
-        },
-    },
+    { accessorKey: 'state', header: t('tasks.columns.state'), enableSorting: false },
     { accessorKey: 'manga', header: t('tasks.columns.manga'), enableSorting: false },
-    {
-        accessorKey: 'chapter',
-        header: sortableHeader(t('tasks.columns.chapter')),
-        sortingFn: (rowA, rowB) => compareChapterNumber(rowChapterNumber(rowA.original), rowChapterNumber(rowB.original)),
-    },
+    { accessorKey: 'chapter', header: t('tasks.columns.chapter'), enableSorting: false },
     {
         accessorKey: 'lastRun',
         header: sortableHeader(t('tasks.columns.lastRun')),

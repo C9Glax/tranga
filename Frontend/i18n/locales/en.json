@@ -323,13 +323,6 @@
         },
         "filters": {
             "presets": "Filter presets",
-            "preset": "Preset",
-            "manga": "Manga",
-            "allMangas": "All Mangas",
-            "type": "Type",
-            "allTypes": "All Types",
-            "state": "State",
-            "allStates": "All States",
             "clear": "Clear filters",
             "activeDownloads": "Active Downloads"
         },

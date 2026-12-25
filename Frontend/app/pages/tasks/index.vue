@@ -1,62 +1,71 @@
 <template>
     <TrangaPage rimless>
-        <div class="m-4 px-4 flex flex-wrap gap-4 items-end">
-            <UFormField :label="$t('tasks.filters.presets')">
-                <UFieldGroup>
+        <div class="m-4 px-4 flex flex-wrap gap-2" role="group" :aria-label="$t('tasks.filters.presets')">
+            <UButton
+                v-for="preset in presetOptions"
+                :key="preset.value"
+                :label="preset.label"
+                :color="activePreset === preset.value ? 'primary' : 'neutral'"
+                :variant="activePreset === preset.value ? 'solid' : 'outline'"
+                :aria-pressed="activePreset === preset.value"
+                size="sm"
+                class="rounded-full"
+                @click="togglePreset(preset.value)" />
+        </div>
+        <div class="w-full h-full p-0 m-0">
+            <TasksList ref="listRef" :tasks="tasks" :loading="status !== 'success' && tasks.length === 0">
+                <template #expand-header>
+                    <UButton
+                        v-if="mangaFilter || typeFilter.length || stateFilter.length"
+                        :aria-label="$t('tasks.filters.clear')"
+                        :title="$t('tasks.filters.clear')"
+                        icon="i-lucide-filter-x"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        @click="clearFilters" />
+                </template>
+                <template #type-header>
                     <USelectMenu
-                        v-model="presetFilter"
-                        :items="presetOptions"
+                        v-model="typeFilter"
+                        :items="typeOptions"
                         value-key="value"
-                        :placeholder="$t('tasks.filters.preset')"
-                        class="w-56" />
-                    <UButton v-if="presetFilter" icon="i-lucide-x" color="neutral" variant="outline" @click="presetFilter = undefined" />
-                </UFieldGroup>
-            </UFormField>
-
-            <UFormField :label="$t('tasks.filters.manga')">
-                <UFieldGroup>
+                        multiple
+                        variant="ghost"
+                        trailing-icon="i-lucide-list-filter"
+                        class="-mx-2.5 font-semibold"
+                        :ui="headerFilterUi(typeFilter.length > 0, 'w-64')">
+                        {{ $t('tasks.columns.type') }}
+                    </USelectMenu>
+                </template>
+                <template #state-header>
+                    <USelectMenu
+                        v-model="stateFilter"
+                        :items="stateOptions"
+                        value-key="value"
+                        multiple
+                        variant="ghost"
+                        trailing-icon="i-lucide-list-filter"
+                        class="-mx-2.5 font-semibold"
+                        :ui="headerFilterUi(stateFilter.length > 0, 'w-80')">
+                        {{ $t('tasks.columns.state') }}
+                    </USelectMenu>
+                </template>
+                <template #manga-header>
                     <USelectMenu
                         v-model="mangaFilter"
                         :items="mangaOptions"
                         :loading="mangaStatus === 'pending'"
                         value-key="value"
-                        searchable
-                        :placeholder="$t('tasks.filters.allMangas')"
-                        class="w-56" />
-                    <UButton v-if="mangaFilter" icon="i-lucide-x" color="neutral" variant="outline" @click="mangaFilter = undefined" />
-                </UFieldGroup>
-            </UFormField>
-
-            <UFormField :label="$t('tasks.filters.type')">
-                <USelectMenu
-                    v-model="typeFilter"
-                    :items="typeOptions"
-                    value-key="value"
-                    multiple
-                    :placeholder="$t('tasks.filters.allTypes')"
-                    class="w-56" />
-            </UFormField>
-
-            <UFormField :label="$t('tasks.filters.state')">
-                <USelectMenu
-                    v-model="stateFilter"
-                    :items="stateOptions"
-                    value-key="value"
-                    multiple
-                    :placeholder="$t('tasks.filters.allStates')"
-                    class="w-56" />
-            </UFormField>
-
-            <UButton
-                v-if="mangaFilter || typeFilter.length || stateFilter.length"
-                :label="$t('tasks.filters.clear')"
-                icon="i-lucide-filter-x"
-                color="neutral"
-                variant="ghost"
-                @click="clearFilters" />
-        </div>
-        <div class="w-full h-full p-0 m-0">
-            <TasksList ref="listRef" :tasks="tasks" :loading="status !== 'success' && tasks.length === 0" />
+                        variant="ghost"
+                        trailing-icon="i-lucide-list-filter"
+                        clear
+                        class="-mx-2.5 font-semibold"
+                        :ui="headerFilterUi(!!mangaFilter, 'w-72')">
+                        {{ $t('tasks.columns.manga') }}
+                    </USelectMenu>
+                </template>
+            </TasksList>
         </div>
     </TrangaPage>
 </template>
@@ -97,6 +106,13 @@ const stateFilter = computed<ServicesTasksTaskState[]>({
 
 const clearFilters = () => setQueries({ manga: undefined, type: undefined, state: undefined });
 
+// The select's `color` only tints its focus ring, so an active header filter is coloured through its slots.
+const headerFilterUi = (active: boolean, content: string) => ({
+    base: active ? 'text-primary' : '',
+    trailingIcon: active ? 'text-primary' : '',
+    content,
+});
+
 // The full set of concrete Task subtypes (Services.Tasks/Tasks/*.cs) - static rather than derived from
 // loaded data, since only a page of tasks is loaded at a time under infinite scroll.
 const TASK_TYPE_NAMES = [
@@ -120,7 +136,7 @@ const stateOptions = computed((): { label: string; description: string; value: S
 );
 
 // Presets combine Type + State filters for common views. Derived from (not stored separately
-// from) the type/state query params, so the dropdown stays in sync however those get set.
+// from) the type/state query params, so the tags stay in sync however those get set.
 const presetOptions = computed((): { label: string; value: string; taskTypes: string[]; taskStates: ServicesTasksTaskState[] }[] => [
     {
         label: t('tasks.filters.activeDownloads'),
@@ -134,13 +150,15 @@ function sameSet(a: string[], b: string[]) {
     return a.length === b.length && new Set(a).size === new Set(b).size && a.every((v) => b.includes(v));
 }
 
-const presetFilter = computed<string | undefined>({
-    get: () => presetOptions.value.find((p) => sameSet(p.taskTypes, typeFilter.value) && sameSet(p.taskStates, stateFilter.value))?.value,
-    set: (v) => {
-        const preset = presetOptions.value.find((p) => p.value === v);
-        setQueries({ type: preset?.taskTypes.join(','), state: preset?.taskStates.join(',') });
-    },
-});
+const activePreset = computed(
+    () => presetOptions.value.find((p) => sameSet(p.taskTypes, typeFilter.value) && sameSet(p.taskStates, stateFilter.value))?.value,
+);
+
+// Picking the active preset again removes it.
+function togglePreset(value: string) {
+    const preset = value === activePreset.value ? undefined : presetOptions.value.find((p) => p.value === value);
+    setQueries({ type: preset?.taskTypes.join(','), state: preset?.taskStates.join(',') });
+}
 
 const LIMIT = 25;
 const skip = ref(0);
