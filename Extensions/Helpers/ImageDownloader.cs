@@ -1,4 +1,5 @@
 using Common.Helpers;
+using Microsoft.Extensions.Logging;
 
 namespace Extensions.Helpers;
 
@@ -19,11 +20,13 @@ internal static class ImageDownloader
     internal static async Task<TrangaImage?> DownloadAsync(HttpClient client, Func<HttpRequestMessage> requestFactory,
         Action<byte[]>? decode, CancellationToken ct, int attempts = DefaultAttempts)
     {
+        string url = "", reason = "";
         for (int attempt = 1; attempt <= attempts; attempt++)
         {
             try
             {
                 using HttpRequestMessage request = requestFactory();
+                url = request.RequestUri?.ToString() ?? "";
                 using HttpResponseMessage response = await client.SendAsync(request, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -33,16 +36,19 @@ internal static class ImageDownloader
                     await image.WriteAsync(data, ct);
                     return image;
                 }
+                reason = $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}";
             }
-            catch (Exception) when (!ct.IsCancellationRequested)
+            catch (Exception e) when (!ct.IsCancellationRequested)
             {
                 // Retried below.
+                reason = $"{e.GetType().Name}: {e.Message}";
             }
 
             if (attempt < attempts)
                 await Task.Delay(TimeSpan.FromSeconds(attempt), ct);
         }
 
+        ExtensionLog.Logger.LogWarning("Giving up on image {Url} after {Attempts} attempts: {Reason}", url, attempts, reason);
         return null;
     }
 }

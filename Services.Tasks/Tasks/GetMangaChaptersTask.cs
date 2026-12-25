@@ -30,22 +30,35 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
 
         if (manga.DownloadLinks!.Where(d => d.Matched).MinBy(d => d.Priority)?.DownloadLink is not { } link)
         {
-            logger.LogDebug("No Matched DownloadLink");
+            logger.LogWarning("Manga {MangaId} has no matched DownloadLink, no chapters fetched.", MangaId);
             return;
         }
         logger.LogDebug("Got {DownloadExtension} {Identifier}.", link.DownloadExtension, link.Identifier);
 
         if (DownloadExtensionsCollection.GetExtension(link.DownloadExtension) is not { } extension)
         {
-            logger.LogError("Could not find {ExtensionType} {DownloadExtension}",
-                nameof(IDownloadExtension), link.DownloadExtension);
+            logger.LogError("Could not find {ExtensionType} {DownloadExtension} of Manga {MangaId}",
+                nameof(IDownloadExtension), link.DownloadExtension, MangaId);
             return;
         }
 
         logger.LogDebug("Getting chapters...");
-        if (await extension.GetChapters(link.ToMangaInfo(), stoppingToken) is not { } chapters)
+        List<ChapterInfo>? chapters;
+        try
         {
-            logger.LogError("Could not get chapters!");
+            chapters = await extension.GetChapters(link.ToMangaInfo(), stoppingToken);
+        }
+        catch (Exception e) when (!stoppingToken.IsCancellationRequested)
+        {
+            logger.LogError(e, "Fetching chapters of Manga {MangaId} via {DownloadExtension} {Identifier} ({Url}) threw.",
+                MangaId, extension.Name, link.Identifier, link.Url);
+            throw;
+        }
+
+        if (chapters is null)
+        {
+            logger.LogError("Could not get chapters of Manga {MangaId} via {DownloadExtension} {Identifier} ({Url})!",
+                MangaId, extension.Name, link.Identifier, link.Url);
             return;
         }
         logger.LogDebug("Got {ChapterCount} chapters...", chapters.Count);
@@ -56,7 +69,7 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
         {
             await _ctx.SaveChangesAsync(stoppingToken);
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch (Exception e) when (!stoppingToken.IsCancellationRequested)
         {
             logger.LogError(e,
                 "Manga {MangaId}: failed saving {addedChapters} new Chapters and {addedLinks} new DownloadLinks.",

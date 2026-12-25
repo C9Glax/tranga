@@ -78,17 +78,17 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         {
             images = await extension.GetChapterImages(link.ToChapterInfo(), stoppingToken);
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch (Exception e) when (!stoppingToken.IsCancellationRequested)
         {
-            logger.LogError(e, "Fetching images of Chapter {Number} via {DownloadExtension} {Identifier} threw.",
-                chapter.Number, link.DownloadExtension, link.Identifier);
+            logger.LogError(e, "Fetching images of Chapter {Number} via {DownloadExtension} {Identifier} ({Url}) threw.",
+                chapter.Number, extension.Name, link.Identifier, link.Url);
             throw;
         }
 
         if (images is null)
         {
             logger.LogError("Could not get images of Chapter {Number} via {DownloadExtension} {Identifier} ({Url})!",
-                chapter.Number, link.DownloadExtension, link.Identifier, link.Url);
+                chapter.Number, extension.Name, link.Identifier, link.Url);
             return;
         }
         logger.LogDebug("Got {ImageCount} images.", images.Count);
@@ -132,6 +132,7 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         // ReSharper disable once DisposeOnUsingVariable
         // For some reason you need to dispose the archive to write headers
         await archive.DisposeAsync();
+        logger.LogDebug("Saving {ArchiveBytes} bytes to {FullPath}...", archiveStream.Length, dbFile.FullPath);
         await dbFile.SaveFile(archiveStream, stoppingToken);
         logger.LogDebug("Saved File {FullPath}", dbFile.FullPath);
         await _ctx.AddAsync(dbFile, stoppingToken);
@@ -151,5 +152,5 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
         _ctx = scope.ServiceProvider.GetRequiredService<MangaContext>();
     }
 
-    public override string ToString() => $"{base.ToString()} - Chapter {ChapterId}";
+    public override string ToString() => $"{base.ToString()} - Manga {MangaId} - Chapter {ChapterId}";
 }

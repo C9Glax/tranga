@@ -7,18 +7,4 @@ namespace Services.Tasks.TaskTypes;
 internal abstract class PeriodicTask(Guid taskTypeId) : TaskBase(TaskType.PeriodicTask, taskTypeId)
 {
     internal abstract TimeSpan Interval { get; init; }
-    
-    internal override async Task ExecuteAsync(IServiceScope scope, ILogger logger, CancellationToken stoppingToken)
-    {
-        try
-        {
-            await base.ExecuteAsync(scope, logger, stoppingToken);
-        }
-        finally
-        {
-            logger.LogDebug("Task finished.");
-
-            // TODO Publish a "TaskFinishedEvent"
-        }
-    }
 }

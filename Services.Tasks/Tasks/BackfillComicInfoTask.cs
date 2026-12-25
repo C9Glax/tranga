@@ -56,14 +56,23 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
             Guid fileId = chapter.DownloadLinks!.First(d => d.FileId != null).FileId!.Value;
             if (await _ctx.Files.FirstOrDefaultAsync(f => f.FileId == fileId, stoppingToken) is not { } dbFile)
             {
+                logger.LogWarning("Could not find File {FileId} of Chapter {ChapterId}, skipping.", fileId, chapter.ChapterId);
                 skipped++;
                 continue;
             }
 
-            if (await PatchComicInfo(dbFile, chapter, seriesName, logger, stoppingToken))
-                patched++;
-            else
-                skipped++;
+            try
+            {
+                if (await PatchComicInfo(dbFile, chapter, seriesName, logger, stoppingToken))
+                    patched++;
+                else
+                    skipped++;
+            }
+            catch (Exception e) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogError(e, "Patching File {FullPath} of Chapter {ChapterId} failed.", dbFile.FullPath, chapter.ChapterId);
+                throw;
+            }
         }
 
         logger.LogInformation(
@@ -79,9 +88,9 @@ internal sealed class BackfillComicInfoTask() : RunOnceTask(BackfillComicInfoTas
         {
             content = await dbFile.LoadFile(ct);
         }
-        catch (FileLoadException)
+        catch (FileLoadException e)
         {
-            logger.LogWarning("Could not load File {dbFile.FullPath} for Chapter {chapter.ChapterId}, skipping.",
+            logger.LogWarning(e, "Could not load File {dbFile.FullPath} for Chapter {chapter.ChapterId}, skipping.",
                 dbFile.FullPath, chapter.ChapterId);
             return false;
         }

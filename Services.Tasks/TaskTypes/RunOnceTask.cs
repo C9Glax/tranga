@@ -17,9 +17,6 @@ internal abstract class RunOnceTask(Guid taskTypeId) : TaskBase(TaskType.RunOnce
         finally
         {
             HasRun = true;
-            logger.LogDebug("Task finished.");
-
-            // TODO Publish a "TaskFinishedEvent"
         }
     }
 }

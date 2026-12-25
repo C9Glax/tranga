@@ -45,6 +45,9 @@ public sealed class Service : Common.Services.Service
             Builder.Services.AddHostedService<PeriodicTaskScheduler>();
         }
 
+        // Print the scope naming the running Task (see TaskWorker) in the console.
+        Builder.Logging.AddSimpleConsole(o => o.IncludeScopes = true);
+
         SetupWebApplication<Endpoints>("/tasks");
 
         if (!Constants.OpenApiDocumentationRun)

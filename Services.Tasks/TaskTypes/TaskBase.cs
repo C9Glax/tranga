@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using Extensions;
 
 namespace Services.Tasks.TaskTypes;
 
@@ -51,6 +53,9 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
     internal virtual async Task ExecuteAsync(IServiceScope scope, ILogger logger, CancellationToken stoppingToken)
     {
         Status = TaskState.Running;
+        long started = Stopwatch.GetTimestamp();
+        // Lets extensions report into this Task's log. Scoped to this async flow.
+        ExtensionLog.Logger = logger;
         try
         {
             LastRun = DateTimeOffset.UtcNow;
@@ -67,6 +72,13 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
             Status = TaskState.Failed;
             throw;
         }
+        finally
+        {
+            logger.LogDebug("Task finished with status {Status} after {ElapsedMs:F0} ms.",
+                Status, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+
+            // TODO Publish a "TaskFinishedEvent"
+        }
     }
 
     protected abstract Task RunAsync(IServiceScope scope, ILogger logger, CancellationToken stoppingToken);
@@ -77,7 +89,7 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
     /// </summary>
     protected abstract void RefreshScope(IServiceScope scope);
 
-    public override string ToString() => $"{base.ToString()} - {TaskType} {TaskTypeId} - Priority {Priority}";
+    public override string ToString() => $"{GetType().Name} {TaskId} - {TaskType} {TaskTypeId} - Priority {Priority}";
 }
 
 /// <summary>
