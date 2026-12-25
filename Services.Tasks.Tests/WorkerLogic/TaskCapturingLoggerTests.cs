@@ -76,6 +76,19 @@ public class TaskCapturingLoggerTests
         Assert.Equal(1, inner.BeginScopeCalls);
     }
 
+    [Fact]
+    public void Log_Trace_IsForwardedButNotAppendedToTask()
+    {
+        RecordingLogger inner = new();
+        TestRunOnceTask task = TestTask.Create<TestRunOnceTask>();
+        TaskCapturingLogger logger = new(inner, task);
+
+        logger.Log(LogLevel.Trace, default, "state", null, (s, _) => s);
+
+        Assert.Single(inner.Entries);
+        Assert.Empty(task.LogEntries);
+    }
+
     private sealed class RecordingLogger : ILogger
     {
         internal readonly List<(LogLevel Level, string Message)> Entries = new();

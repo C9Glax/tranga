@@ -4,6 +4,7 @@ using Common.Helpers;
 using Common.Settings;
 using Extensions.Data;
 using Extensions.Helpers;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 using GeneratedExtensionClients.GeneratedClients.MangaDex;
 using Manga = GeneratedExtensionClients.GeneratedClients.MangaDex.Manga;
@@ -131,7 +132,11 @@ public sealed class MangaDex : IDownloadExtension, IMetadataExtension
                 cancellationToken: ct);
 
             if (list.Data is null)
+            {
+                ExtensionLog.Logger.LogWarning("MangaDex returned no chapter list for series {Identifier} (offset {Offset}).",
+                    mangaInfo.Identifier, offset);
                 return null;
+            }
 
             chapters.AddRange(list.Data);
 
@@ -174,7 +179,10 @@ public sealed class MangaDex : IDownloadExtension, IMetadataExtension
         Response11 r = await Client.GetAtHomeServerChapterIdAsync(Guid.Parse(chapterInfo.Identifier),
             cancellationToken: ct);
         if (r.Chapter?.Data is null)
+        {
+            ExtensionLog.Logger.LogWarning("MangaDex returned no pages for chapter {Identifier}.", chapterInfo.Identifier);
             return null;
+        }
         List<string> urls = r.Chapter.Data.Select(image => $"{r.BaseUrl}/data/{r.Chapter.Hash}/{image}").ToList();
 
         TrangaImage?[] downloaded = await Task.WhenAll(urls.Select(url => DownloadImage(url, ct)));

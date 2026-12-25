@@ -1,5 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using Services.Tasks.Tasks;
 using Services.Tasks.TaskTypes;
+using Services.Tasks.Tests.Helpers;
 using Services.Tasks.WorkerLogic;
 
 namespace Services.Tasks.Tests.Tasks;
@@ -12,6 +14,17 @@ public class DownloadChapterTaskTests
         DownloadChapterTask task = new(Guid.CreateVersion7(), Guid.CreateVersion7());
 
         Assert.Contains(GetMangaChaptersTask.TaskTypeIdValue, task.DependsOnTaskTypeIds);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_UnknownChapter_EndsFailed()
+    {
+        using IServiceScope scope = MangaContextFactory.CreateServices().CreateScope();
+        DownloadChapterTask task = new(Guid.CreateVersion7(), Guid.CreateVersion7());
+
+        await task.ExecuteAsync(scope, NoOpLogger.Instance, TestContext.Current.CancellationToken);
+
+        Assert.Equal(TaskState.Failed, task.Status);
     }
 
     [Fact]

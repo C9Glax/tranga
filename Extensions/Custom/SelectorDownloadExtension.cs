@@ -8,6 +8,7 @@ using Common.Settings;
 using Extensions.Data;
 using Extensions.Helpers;
 using FlareSolverrSharp;
+using Microsoft.Extensions.Logging;
 
 namespace Extensions.Custom;
 
@@ -297,7 +298,11 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
         // match the pattern is not a series of this source.
         if (UrlVariables(mangaInfo.Identifier, _seriesPattern) is not { } variables ||
             BuildUrl(_definition.Chapters.UrlTemplate, variables) is not { } firstUrl)
+        {
+            ExtensionLog.Logger.LogWarning("{Source}: no chapter list URL can be built from {Identifier} (series URL pattern, chapter URL template).",
+                Name, mangaInfo.Identifier);
             return null;
+        }
 
         List<ChapterInfo> chapters = [];
         HashSet<string> visited = [];
@@ -307,7 +312,11 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
             if (await TryFetchPage(next, ct, _definition.Chapters.Method) is not { Root: { } root } page)
                 return pages == 0 ? null : chapters;
 
-            chapters.AddRange(ParseChapterItems(root, page.Url, variables).Items);
+            ParseResult<ChapterInfo> parsed = ParseChapterItems(root, page.Url, variables);
+            if (parsed.Matched == 0 || parsed.Missing > 0)
+                ExtensionLog.Logger.LogWarning("{Source}: chapter selector matched {Matched} elements on {Url}, {Missing} without URL or number.",
+                    Name, parsed.Matched, page.Url, parsed.Missing);
+            chapters.AddRange(parsed.Items);
             // The chapter list may go on on another page.
             next = root.Url(Fill(_definition.Chapters.NextPage, variables), page.Url) is { } nextUrl ? new Uri(nextUrl) : null;
         }
@@ -413,13 +422,23 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     {
         // The placeholders of the pages URL: {url} and the groups of the chapter URL pattern.
         if (UrlVariables(chapterInfo.Identifier, _chapterPattern) is not { } variables ||
-            BuildUrl(_definition.Images.UrlTemplate, variables) is not { } url ||
-            await TryFetchPage(url, ct) is not { Root: { } root } page)
+            BuildUrl(_definition.Images.UrlTemplate, variables) is not { } url)
+        {
+            ExtensionLog.Logger.LogWarning("{Source}: no pages URL can be built from {Identifier} (chapter URL pattern, pages URL template).",
+                Name, chapterInfo.Identifier);
+            return null;
+        }
+
+        if (await TryFetchPage(url, ct) is not { Root: { } root } page)
             return null;
 
         List<string>? imageUrls = await CollectImageUrls(root, page.Url, variables, ct);
         if (imageUrls is not { Count: > 0 })
+        {
+            ExtensionLog.Logger.LogWarning("{Source}: not every page of {Identifier} yielded an image (page or image selector).",
+                Name, chapterInfo.Identifier);
             return null;
+        }
 
         TrangaImage?[] downloaded = await Task.WhenAll(imageUrls.Select(imageUrl => DownloadImage(new Uri(imageUrl), chapterInfo.Identifier, ct)));
 
@@ -723,12 +742,16 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
             using HttpRequestMessage request = CreateRequest(url, null, api: _definition.Format == SourceFormat.Json, method: method);
             using HttpResponseMessage response = await ClientFor(url).SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
+            {
+                ExtensionLog.Logger.LogWarning("{Source}: {Url} answered with HTTP {Status}.", Name, url, (int)response.StatusCode);
                 return null;
+            }
             ISourceNode root = SourceContent.Parse(await response.Content.ReadAsStringAsync(ct), _definition.Format);
             return new FetchedPage(root, response.RequestMessage?.RequestUri ?? url);
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception e) when (!ct.IsCancellationRequested)
         {
+            ExtensionLog.Logger.LogWarning(e, "{Source}: loading {Url} failed.", Name, url);
             return null;
         }
     }

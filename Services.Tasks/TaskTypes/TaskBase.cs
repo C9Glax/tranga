@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
+using Extensions;
 
 namespace Services.Tasks.TaskTypes;
 
@@ -48,9 +50,18 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
     /// </summary>
     internal virtual IReadOnlyCollection<Guid> DependsOnTaskTypeIds { get; } = [];
 
+    /// <summary>
+    /// Set by <see cref="RunAsync"/> when it gave up, or left work undone, and has logged why. The Task then ends as
+    /// <see cref="TaskState.Failed"/> without an exception.
+    /// </summary>
+    protected bool HasFailed { private get; set; }
+
     internal virtual async Task ExecuteAsync(IServiceScope scope, ILogger logger, CancellationToken stoppingToken)
     {
         Status = TaskState.Running;
+        long started = Stopwatch.GetTimestamp();
+        // Lets extensions report into this Task's log. Scoped to this async flow.
+        ExtensionLog.Logger = logger;
         try
         {
             LastRun = DateTimeOffset.UtcNow;
@@ -59,13 +70,21 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
 
             // TODO Publish a "TaskRunningEvent"
 
+            HasFailed = false;
             await RunAsync(scope, logger, stoppingToken);
-            Status = TaskState.Completed;
+            Status = HasFailed ? TaskState.Failed : TaskState.Completed;
         }
         catch
         {
             Status = TaskState.Failed;
             throw;
+        }
+        finally
+        {
+            logger.LogDebug("Task finished with status {Status} after {ElapsedMs:F0} ms.",
+                Status, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+
+            // TODO Publish a "TaskFinishedEvent"
         }
     }
 
@@ -77,7 +96,7 @@ internal abstract class TaskBase(TaskType t, Guid taskTypeId) : ITask
     /// </summary>
     protected abstract void RefreshScope(IServiceScope scope);
 
-    public override string ToString() => $"{base.ToString()} - {TaskType} {TaskTypeId} - Priority {Priority}";
+    public override string ToString() => $"{GetType().Name} {TaskId} - {TaskType} {TaskTypeId} - Priority {Priority}";
 }
 
 /// <summary>
@@ -121,7 +140,7 @@ public enum TaskState : byte
     /// </summary>
     Completed = 4,
     /// <summary>
-    /// Finished with an exception.
+    /// Threw, or could not do (all of) its work; the Task's log says why.
     /// </summary>
     Failed = 5
 }

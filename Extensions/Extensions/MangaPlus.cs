@@ -7,6 +7,7 @@ using Extensions.Data;
 using Extensions.Extensions.MangaPlusApi;
 using Extensions.Helpers;
 using Google.Protobuf;
+using Microsoft.Extensions.Logging;
 
 namespace Extensions.Extensions;
 
@@ -222,7 +223,10 @@ public sealed class MangaPlus : IDownloadExtension
             .Select(page => page.MangaPage)
             .ToList();
         if (pages.Count == 0)
+        {
+            ExtensionLog.Logger.LogWarning("MANGA Plus returned no pages for chapter {Identifier}.", chapterInfo.Identifier);
             return null;
+        }
 
         TrangaImage?[] downloaded = await Task.WhenAll(pages.Select(page =>
             DownloadImage(ImageClient, page.ImageUrl, viewer.ViewToken, page.EncryptionKey, ct)));
@@ -275,12 +279,20 @@ public sealed class MangaPlus : IDownloadExtension
             request.Headers.Add("SESSION-TOKEN", SessionToken);
             using HttpResponseMessage response = await ApiClient.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
+            {
+                ExtensionLog.Logger.LogWarning("MANGA Plus answered {Path} with HTTP {Status}.", pathAndQuery, (int)response.StatusCode);
                 return null;
+            }
             MangaPlusResponse parsed = MangaPlusResponse.Parser.ParseFrom(await response.Content.ReadAsByteArrayAsync(ct));
-            return parsed.Success is null ? null : parsed;
+            if (parsed.Success is not null)
+                return parsed;
+
+            ExtensionLog.Logger.LogWarning("MANGA Plus answered {Path} with an error instead of a result.", pathAndQuery);
+            return null;
         }
         catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or InvalidProtocolBufferException)
         {
+            ExtensionLog.Logger.LogWarning(e, "MANGA Plus request {Path} failed.", pathAndQuery);
             return null;
         }
     }

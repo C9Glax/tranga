@@ -29,13 +29,16 @@ internal sealed class TaskWorker(Guid workerId, TaskQueue queue, IServiceProvide
                 if (await queue.GetNextTask(stoppingToken) is { } workItem)
                 {
                     state.OnTaskPickedUp(workItem);
+                    // Tags every line logged while the Task runs (also by EF etc.) with the Task.
+                    using IDisposable? logScope = logger.BeginScope("{Task}", workItem);
                     logger.LogInformation("{workItem} running.", workItem);
                     ILogger taskLogger = new TaskCapturingLogger(logger, workItem);
                     try
                     {
                         await workItem.ExecuteAsync(serviceProvider.CreateScope(), taskLogger, stoppingToken);
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    // HTTP timeouts are OperationCanceledExceptions too, only a shutdown is not a failure.
+                    catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                     {
                         // Log to the task's own logger so the failure shows up in the task's log.
                         taskLogger.LogError(ex, "{workItem} failed.", workItem);
@@ -48,7 +51,7 @@ internal sealed class TaskWorker(Guid workerId, TaskQueue queue, IServiceProvide
                     await Task.Delay(Constants.WorkerPickupWorkTimeout, stoppingToken);
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 // Prevent throwing if stoppingToken was signaled
             }
