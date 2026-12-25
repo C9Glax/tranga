@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/e2e-frontend.yml
+    secrets: inherit
 
   frontend:
     needs: screenshots
