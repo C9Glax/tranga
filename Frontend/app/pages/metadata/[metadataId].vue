@@ -1,5 +1,9 @@
 <template>
-    <MetadataPage :metadata="metadata" :actions="actions" :loading="statusMetadata !== 'success'" />
+    <MetadataPage
+        :metadata="metadata"
+        :manga-id="manga?.mangaId ?? (relatedMangaIds?.length === 1 ? relatedMangaIds[0] : undefined)"
+        :actions="actions"
+        :loading="statusMetadata !== 'success'" />
 </template>
 
 <script setup lang="ts">

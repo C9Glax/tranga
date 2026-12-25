@@ -38,6 +38,14 @@ export async function mockApi(context: BrowserContext, origin: string) {
         'GET /mangas': () => mangas,
         'GET /mangas/{id}': (_, mangaId) => mangas.find((m) => m.mangaId === mangaId),
         'GET /mangas/{id}/downloadLinks': (_, mangaId) => downloadLinks.filter((l) => l.mangaId === mangaId),
+        'GET /mangas/{id}/chapters': () => [],
+        'GET /mangas/{id}/metadata/related': () => [],
+        'POST /mangas/search/{id}/downloadLinks': () => [],
+        'GET /mangas/metadata/{id}': (_, metadataId) => mangas.find((m) => m.metadataEntry!.metadataId === metadataId)?.metadataEntry,
+        'GET /mangas/metadata/{id}/manga': (_, metadataId) => mangas.find((m) => m.metadataEntry!.metadataId === metadataId),
+        'GET /mangas/metadata/{id}/manga/related': (_, metadataId) =>
+            mangas.filter((m) => m.metadataEntry!.metadataId === metadataId).map((m) => m.mangaId),
+        'GET /tasks/manga/{id}/downloads': () => [],
         'POST /mangas/search': () => searchResults,
         'GET /mangas/metadata/extensions': () => ({ extensions: metadataExtensions }),
         'GET /mangas/downloadLinks/extensions': () => ({

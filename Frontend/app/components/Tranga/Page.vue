@@ -97,6 +97,10 @@ export interface TrangaPageProps {
      */
     navigation?: TrangaPageTitleProps;
     rimless?: boolean;
+    /**
+     * The manga the page is about, if the URL does not say
+     */
+    mangaId?: string;
 }
 
 export interface TrangaPageTitleProps {
@@ -104,11 +108,22 @@ export interface TrangaPageTitleProps {
     items: NavigationMenuItem[];
 }
 
+const router = useRouter();
+const route = useRoute();
+
+const mangaNavigation = useMangaNavigation(
+    () => (route.params.mangaId || route.query.mangaId || route.query.manga || props.mangaId) as string | undefined,
+);
+
 /**
  * The items for the navigation-menu
  */
 const nItems = computed((): NavigationMenuItem[][] => {
     const items: NavigationMenuItem[][] = [defaultItems.value];
+
+    if (mangaNavigation.value.length) {
+        items.push(mangaNavigation.value);
+    }
 
     if (props.navigation) {
         items.push([props.navigation.title, ...props.navigation.items]);
@@ -116,9 +131,6 @@ const nItems = computed((): NavigationMenuItem[][] => {
 
     return items;
 });
-
-const router = useRouter();
-const route = useRoute();
 
 const defaultItems = computed((): NavigationMenuItem[] => {
     void route.fullPath;

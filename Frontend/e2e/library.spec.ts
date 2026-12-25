@@ -1,8 +1,52 @@
 import type { Page } from '@playwright/test';
-import { featured, mangas, searchResults } from './data';
+import { featured, mangas, searchResults, tasks } from './data';
 import { expect, screenshot, test, visit } from './test';
 
 const mangaUrl = `/manga/${featured.mangaId}`;
+
+const expectMangaSidebar = async (page: Page) => {
+    const sidebar = page.getByRole('navigation');
+    for (const name of ['Manga', 'Metadata-Entries', 'Manga Tasks', 'Manga Downloads', 'Chapters', 'View in Library']) {
+        await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(sidebar.getByRole('link', { name: 'More Download-Links' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Merge into…' })).toBeVisible();
+    await expect(sidebar.getByRole('button', { name: 'Sync to Library' })).toBeVisible();
+    await expect(sidebar.getByRole('button', { name: 'Remove' })).toBeVisible();
+};
+
+test('keeps the manga sidebar on every page about the manga', async ({ page }) => {
+    await page.route(`**/api/libraries/mappings/${featured.mangaId}`, (route) =>
+        route.fulfill({ json: [{ seriesUrl: 'https://example.com/series' }] }),
+    );
+    const sidebar = page.getByRole('navigation');
+
+    await visit(page, mangaUrl);
+    await expectMangaSidebar(page);
+
+    for (const [name, url] of [
+        ['Metadata-Entries', `${mangaUrl}/metadataEntries`],
+        ['Manga Tasks', `/tasks?manga=${featured.mangaId}`],
+        ['Manga Downloads', `${mangaUrl}/downloads`],
+        ['Chapters', `${mangaUrl}/chapters`],
+        ['More Download-Links', `${mangaUrl}/downloadLinks`],
+        ['Merge into…', `${mangaUrl}/merge`],
+    ] as const) {
+        await sidebar.getByRole('link', { name, exact: true }).click();
+        await expect(page).toHaveURL(url);
+        await expectMangaSidebar(page);
+    }
+
+    // these URLs do not name the manga
+    await visit(page, `/metadata/${featured.metadataEntry!.metadataId}`);
+    await expectMangaSidebar(page);
+    await visit(page, `/tasks/${tasks[0]!.taskId}`);
+    await expectMangaSidebar(page);
+
+    await sidebar.getByRole('link', { name: 'All Tasks' }).click();
+    await expect(page).toHaveURL('/tasks');
+    await expect(sidebar.getByRole('link', { name: 'Manga Tasks' })).toHaveCount(0);
+});
 
 const expectMangaPage = async (page: Page) => {
     // the summary is a read-only editor (the download link card repeats it)

@@ -1,5 +1,5 @@
 <template>
-    <TrangaPage :navigation="navigation">
+    <TrangaPage>
         <div class="flex flex-col-reverse xl:flex-row gap-6 py-6 sm:py-8">
             <div class="flex-1 min-w-0 md:pe-6">
                 <slot name="default" />
@@ -71,24 +71,17 @@
 
 <script setup lang="ts">
 import { MangaCover } from '#components';
-import type { ButtonProps } from '@nuxt/ui/components/Button.vue';
-import type { GetLibrariesMappingsByMangaIdResponse, ServicesMangaManga } from '~/api/tranga';
+import type { ServicesMangaManga } from '~/api/tranga';
 import { releaseStatusBadgeColor } from '~/utils/releaseStatusBadgeColor';
-import type { NavigationMenuItem } from '@nuxt/ui/components/NavigationMenu.vue';
-import { ApiKeys } from '~/composables/ApiKeys';
-import type { TrangaPageTitleProps } from '~/components/Tranga/Page.vue';
 import useMetadataExtensions from '~/composables/MetadataExtension';
 
 export interface MangaPageProps {
     title?: string;
     description?: string;
     manga?: ServicesMangaManga;
-    actions?: (manga?: ServicesMangaManga) => ButtonProps[] | undefined;
 }
 
 const props = defineProps<MangaPageProps>();
-
-const { t } = useI18n();
 
 const displayTitle = computed(() => props.title ?? props.manga?.metadataEntry?.series);
 
@@ -104,46 +97,4 @@ const toggleMonitored = async () => {
 };
 
 const { metadataExtensions } = await useMetadataExtensions();
-
-// from the route: `manga` can still be loading when this runs, and the key is only read once
-const mangaId = useRoute().params.mangaId as string;
-
-const { data: libraryMappings } = useTranga<GetLibrariesMappingsByMangaIdResponse>(`/libraries/mappings/${mangaId}`, {
-    key: ApiKeys.Libraries.Mapping(mangaId),
-});
-
-const navigation = computed((): TrangaPageTitleProps => {
-    const actionItems: NavigationMenuItem[] = (props.actions?.(props.manga) ?? []).map((action): NavigationMenuItem => ({
-        label: action.label,
-        icon: action.icon,
-        to: action.to,
-        target: action.target,
-        onSelect: action.onClick
-            ? (e: Event) => {
-                  const handlers = Array.isArray(action.onClick) ? action.onClick : [action.onClick!];
-                  handlers.forEach((handler) => void handler(e as unknown as MouseEvent));
-              }
-            : undefined,
-    }));
-
-    const komgaLinkItems: NavigationMenuItem[] = (libraryMappings.value ?? []).map((mapping): NavigationMenuItem => ({
-        label: t('manga.viewInLibrary'),
-        to: mapping.seriesUrl,
-        icon: 'i-lucide-external-link',
-        target: '_blank',
-    }));
-
-    return {
-        title: { label: t('manga.nav.manga'), type: 'label' },
-        items: [
-            { label: t('manga.nav.manga'), to: `/manga/${props.manga?.mangaId}`, icon: 'i-lucide-book' },
-            { label: t('manga.nav.metadataEntries'), to: `/manga/${props.manga?.mangaId}/metadataEntries`, icon: 'i-lucide-list' },
-            { label: t('manga.nav.tasks'), to: `/tasks?manga=${props.manga?.mangaId}`, icon: 'i-lucide-biceps-flexed' },
-            { label: t('manga.nav.downloads'), to: `/manga/${props.manga?.mangaId}/downloads`, icon: 'i-lucide-cloud-download' },
-            { label: t('common.chapters'), to: `/manga/${props.manga?.mangaId}/chapters`, icon: 'i-lucide-list-checks' },
-            ...komgaLinkItems,
-            ...(actionItems.length ? [{ label: t('manga.nav.actions'), type: 'label' } as NavigationMenuItem, ...actionItems] : []),
-        ],
-    };
-});
 </script>
