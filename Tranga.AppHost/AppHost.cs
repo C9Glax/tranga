@@ -37,6 +37,10 @@ builder.AddDockerComposeEnvironment("env")
         {
             Name = "Covers"
         });
+        conf.AddVolume(new Volume()
+        {
+            Name = "rabbitmq-secret"
+        });
     });
 
 IResourceBuilder<ParameterResource> postgresUser = builder.AddParameter("PostgresUser");
@@ -64,9 +68,6 @@ IResourceBuilder<PostgresServerResource> postgres = builder
     });
 IResourceBuilder<PostgresDatabaseResource> db = postgres.AddDatabase(EnvVars.DBName);
 
-IResourceBuilder<ParameterResource> rabbitUser = builder.AddParameter("RabbitMqUser");
-IResourceBuilder<ParameterResource> rabbitPassword = builder.AddParameter("RabbitMqPassword", secret: true);
-
 IResourceBuilder<ParameterResource> allowNsfw = builder.AddParameter("AllowNSFW");
 IResourceBuilder<ParameterResource> allowPrivateSourceHosts = builder.AddParameter("AllowPrivateSourceHosts");
 IResourceBuilder<ParameterResource> downloadLanguage = builder.AddParameter("DownloadLanguage");
@@ -84,11 +85,22 @@ IResourceBuilder<ParameterResource> authSigningKey = builder.AddParameter("AuthS
 // this exact secret id for its own `dotnet build`/`publish` steps.
 IResourceBuilder<ParameterResource> sixLaborsLicenseKey = builder.AddParameter("SixLaborsLicenseKey", secret: true);
 
-IResourceBuilder<RabbitMQServerResource> rabbitmq = builder.AddRabbitMQ("messaging", rabbitUser, rabbitPassword)
+// RabbitMQ is only reachable by the services, so its password is not configurable. Under `aspire run` Aspire generates
+// one; in the compose stack the messaging container generates one on first start, and the services read it from a volume.
+IResourceBuilder<RabbitMQServerResource> rabbitmq = builder.AddRabbitMQ("messaging")
     .PublishAsDockerComposeService((resource, service) =>
     {
         service.Name = "messaging";
         service.Networks = ["tranga"];
+        // $$ keeps compose from substituting the variables itself.
+        service.Entrypoint =
+        [
+            "/bin/bash", "-ec",
+            "f=/run/rabbitmq-secret/password; " +
+            "[ -s $$f ] || head -c 32 /dev/urandom | od -An -vtx1 | tr -d ' \\n' > $$f; " +
+            "RABBITMQ_DEFAULT_PASS=$$(cat $$f) exec docker-entrypoint.sh rabbitmq-server"
+        ];
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: false));
         service.Healthcheck = new Healthcheck
         {
             Test = ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"],
@@ -99,11 +111,34 @@ IResourceBuilder<RabbitMQServerResource> rabbitmq = builder.AddRabbitMQ("messagi
         };
     });
 
+// Aspire's own password parameter must not reach the published files, or it shows up in .env again.
+if (builder.ExecutionContext.IsPublishMode)
+    rabbitmq.WithEnvironment(context => { context.EnvironmentVariables.Remove("RABBITMQ_DEFAULT_PASS"); });
+
+Volume RabbitMqSecretVolume(bool readOnly) => new()
+{
+    Name = "rabbitmq-secret",
+    Source = "rabbitmq-secret",
+    Target = "/run/rabbitmq-secret",
+    Type = "volume",
+    ReadOnly = readOnly
+};
+
+void SetRabbitMqEnvironment(EnvironmentCallbackContext context)
+{
+    context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
+    context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
+    context.EnvironmentVariables["RABBITMQ_USER"] = rabbitmq.Resource.UserNameReference;
+    if (context.ExecutionContext.IsPublishMode)
+        context.EnvironmentVariables["RABBITMQ_PASSWORD_FILE"] = "/run/rabbitmq-secret/password";
+    else
+        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitmq.Resource.PasswordParameter;
+}
+
 IResourceBuilder<ProjectResource> tasksService = builder.AddProject<Services_Tasks>("services-tasks")
     .WaitFor(rabbitmq)
     .WaitFor(db)
     .WithReference(db)
-    .WithReference(rabbitmq)
     .WithEnvironment(context =>
     {
         context.EnvironmentVariables["POSTGRES_HOST"] = postgres.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
@@ -111,10 +146,7 @@ IResourceBuilder<ProjectResource> tasksService = builder.AddProject<Services_Tas
         context.EnvironmentVariables["POSTGRES_USER"] = postgres.Resource.UserNameParameter;
         context.EnvironmentVariables["POSTGRES_PASSWORD"] = postgres.Resource.PasswordParameter;
         context.EnvironmentVariables["POSTGRES_DATABASE"] = db.Resource.DatabaseName;
-        context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
-        context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
-        context.EnvironmentVariables["RABBITMQ_USER"] = rabbitUser.Resource.GetValueAsync(CancellationToken.None).Result;
-        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
+        SetRabbitMqEnvironment(context);
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
         context.EnvironmentVariables["AllowNSFW"] = allowNsfw.Resource;
@@ -130,6 +162,7 @@ IResourceBuilder<ProjectResource> tasksService = builder.AddProject<Services_Tas
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_tasks:external-connectors";
         service.User = "${PUID:-1000}:${PGID:-1000}";
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: true));
         service.Volumes.Add(new Volume()
         {
             Name = "Mangas",
@@ -152,7 +185,6 @@ IResourceBuilder<ProjectResource> mangaService = builder.AddProject<Services_Man
     .WaitFor(rabbitmq)
     .WaitFor(db)
     .WithReference(db)
-    .WithReference(rabbitmq)
     .WithEnvironment(context =>
     {
         context.EnvironmentVariables["POSTGRES_HOST"] = postgres.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
@@ -160,10 +192,7 @@ IResourceBuilder<ProjectResource> mangaService = builder.AddProject<Services_Man
         context.EnvironmentVariables["POSTGRES_USER"] = postgres.Resource.UserNameParameter;
         context.EnvironmentVariables["POSTGRES_PASSWORD"] = postgres.Resource.PasswordParameter;
         context.EnvironmentVariables["POSTGRES_DATABASE"] = db.Resource.DatabaseName;
-        context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
-        context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
-        context.EnvironmentVariables["RABBITMQ_USER"] = rabbitUser.Resource.GetValueAsync(CancellationToken.None).Result;
-        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
+        SetRabbitMqEnvironment(context);
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
         context.EnvironmentVariables["AllowNSFW"] = allowNsfw.Resource;
@@ -178,6 +207,7 @@ IResourceBuilder<ProjectResource> mangaService = builder.AddProject<Services_Man
         service.Name = "services-manga";
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_manga:external-connectors";
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: true));
         service.Volumes.Add(new Volume()
         {
             Name = "Covers",
@@ -215,7 +245,6 @@ IResourceBuilder<ProjectResource> notificationsService = builder.AddProject<Serv
     .WaitFor(db)
     .WaitFor(apprise)
     .WithReference(db)
-    .WithReference(rabbitmq)
     .WithEnvironment(context =>
     {
         context.EnvironmentVariables["POSTGRES_HOST"] = postgres.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
@@ -223,10 +252,7 @@ IResourceBuilder<ProjectResource> notificationsService = builder.AddProject<Serv
         context.EnvironmentVariables["POSTGRES_USER"] = postgres.Resource.UserNameParameter;
         context.EnvironmentVariables["POSTGRES_PASSWORD"] = postgres.Resource.PasswordParameter;
         context.EnvironmentVariables["POSTGRES_DATABASE"] = db.Resource.DatabaseName;
-        context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
-        context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
-        context.EnvironmentVariables["RABBITMQ_USER"] = rabbitUser.Resource.GetValueAsync(CancellationToken.None).Result;
-        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
+        SetRabbitMqEnvironment(context);
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
         context.EnvironmentVariables["APPRISE_URL"] = apprise.GetEndpoint("http");
@@ -236,6 +262,7 @@ IResourceBuilder<ProjectResource> notificationsService = builder.AddProject<Serv
         service.Name = "services-notifications";
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_notifications:external-connectors";
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: true));
         // Lets APPRISE_URL in .env point to another apprise-api instance than the bundled one.
         service.Environment["APPRISE_URL"] = "${APPRISE_URL:-http://apprise:8000}";
         service.DependsOn = new()
@@ -254,7 +281,6 @@ IResourceBuilder<ProjectResource> librariesService = builder.AddProject<Services
     .WaitFor(rabbitmq)
     .WaitFor(db)
     .WithReference(db)
-    .WithReference(rabbitmq)
     .WithEnvironment(context =>
     {
         context.EnvironmentVariables["POSTGRES_HOST"] = postgres.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
@@ -262,10 +288,7 @@ IResourceBuilder<ProjectResource> librariesService = builder.AddProject<Services
         context.EnvironmentVariables["POSTGRES_USER"] = postgres.Resource.UserNameParameter;
         context.EnvironmentVariables["POSTGRES_PASSWORD"] = postgres.Resource.PasswordParameter;
         context.EnvironmentVariables["POSTGRES_DATABASE"] = db.Resource.DatabaseName;
-        context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
-        context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
-        context.EnvironmentVariables["RABBITMQ_USER"] = rabbitUser.Resource.GetValueAsync(CancellationToken.None).Result;
-        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
+        SetRabbitMqEnvironment(context);
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
     })
@@ -274,6 +297,7 @@ IResourceBuilder<ProjectResource> librariesService = builder.AddProject<Services
         service.Name = "services-libraries";
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_libraries:external-connectors";
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: true));
         service.Volumes.Add(new Volume()
         {
             Name = "Covers",
@@ -297,7 +321,6 @@ IResourceBuilder<ProjectResource> authService = builder.AddProject<Services_Auth
     .WaitFor(rabbitmq)
     .WaitFor(db)
     .WithReference(db)
-    .WithReference(rabbitmq)
     .WithEnvironment(context =>
     {
         context.EnvironmentVariables["POSTGRES_HOST"] = postgres.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
@@ -305,10 +328,7 @@ IResourceBuilder<ProjectResource> authService = builder.AddProject<Services_Auth
         context.EnvironmentVariables["POSTGRES_USER"] = postgres.Resource.UserNameParameter;
         context.EnvironmentVariables["POSTGRES_PASSWORD"] = postgres.Resource.PasswordParameter;
         context.EnvironmentVariables["POSTGRES_DATABASE"] = db.Resource.DatabaseName;
-        context.EnvironmentVariables["RABBITMQ_HOST"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Host);
-        context.EnvironmentVariables["RABBITMQ_PORT"] = rabbitmq.Resource.PrimaryEndpoint.Property(EndpointProperty.Port);
-        context.EnvironmentVariables["RABBITMQ_USER"] = rabbitUser.Resource.GetValueAsync(CancellationToken.None).Result;
-        context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
+        SetRabbitMqEnvironment(context);
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
     })
@@ -317,6 +337,7 @@ IResourceBuilder<ProjectResource> authService = builder.AddProject<Services_Auth
         service.Name = "services-auth";
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_auth:external-connectors";
+        service.Volumes.Add(RabbitMqSecretVolume(readOnly: true));
         service.DependsOn = new()
         {
             { "tranga-pg", new ServiceDependency(){ Condition = "service_healthy" } },

@@ -38,8 +38,8 @@ public abstract class Service : IAsyncDisposable
                 : throw new Exception("Missing required EnvVar 'RABBITMQ_PORT'");
             string user = Environment.GetEnvironmentVariable("RABBITMQ_USER") ??
                           throw new Exception("Missing required EnvVar 'RABBITMQ_USER'");
-            string pass = Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD") ??
-                          throw new Exception("Missing required EnvVar 'RABBITMQ_PASSWORD'");
+            string pass = ReadRabbitMqPassword(Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD"),
+                Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD_FILE"));
 
             Builder.Services.AddRabbitMq(host, port, user, pass);
         }
@@ -52,6 +52,12 @@ public abstract class Service : IAsyncDisposable
 
         Builder.AddServiceDefaults();
     }
+
+    /// <summary>The broker password: <c>RABBITMQ_PASSWORD</c>, or else the content of <c>RABBITMQ_PASSWORD_FILE</c>.</summary>
+    internal static string ReadRabbitMqPassword(string? password, string? passwordFile) =>
+        password ?? (passwordFile is not null
+            ? File.ReadAllText(passwordFile).Trim()
+            : throw new Exception("Missing required EnvVar 'RABBITMQ_PASSWORD' or 'RABBITMQ_PASSWORD_FILE'"));
 
     /// <summary>
     /// Builds the web application, configures permissive CORS, maps Aspire default endpoints, registers the service's

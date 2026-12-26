@@ -20,11 +20,19 @@ services:
       start_period: "10s"
   messaging:
     image: "docker.io/library/rabbitmq:4.3"
+    entrypoint:
+      - "/bin/bash"
+      - "-ec"
+      - "f=/run/rabbitmq-secret/password; [ -s $$f ] || head -c 32 /dev/urandom | od -An -vtx1 | tr -d ' \\n' > $$f; RABBITMQ_DEFAULT_PASS=$$(cat $$f) exec docker-entrypoint.sh rabbitmq-server"
     environment:
-      RABBITMQ_DEFAULT_USER: "${RABBITMQUSER}"
-      RABBITMQ_DEFAULT_PASS: "${RABBITMQPASSWORD}"
+      RABBITMQ_DEFAULT_USER: "guest"
     expose:
       - "5672"
+    volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: false
     networks:
       - "tranga"
     healthcheck:
@@ -51,12 +59,6 @@ services:
       TRANGA_URI: "postgresql://${POSTGRESUSER}:${POSTGRESPASSWORD}@tranga-pg:5432/tranga"
       TRANGA_JDBCCONNECTIONSTRING: "jdbc:postgresql://tranga-pg:5432/tranga"
       TRANGA_DATABASENAME: "tranga"
-      ConnectionStrings__messaging: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
-      MESSAGING_HOST: "messaging"
-      MESSAGING_PORT: "5672"
-      MESSAGING_USERNAME: "${RABBITMQUSER}"
-      MESSAGING_PASSWORD: "${RABBITMQPASSWORD}"
-      MESSAGING_URI: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
       POSTGRES_HOST: "tranga-pg"
       POSTGRES_PORT: "5432"
       POSTGRES_USER: "${POSTGRESUSER}"
@@ -64,8 +66,8 @@ services:
       POSTGRES_DATABASE: "tranga"
       RABBITMQ_HOST: "messaging"
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: "tranga"
-      RABBITMQ_PASSWORD: "tranga"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD_FILE: "/run/rabbitmq-secret/password"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
       AllowNSFW: "${ALLOWNSFW}"
@@ -77,6 +79,10 @@ services:
     expose:
       - "8080"
     volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: true
       - type: "bind"
         target: "/app/Mangas"
         source: "${MangaDirectory}"
@@ -103,12 +109,6 @@ services:
       TRANGA_URI: "postgresql://${POSTGRESUSER}:${POSTGRESPASSWORD}@tranga-pg:5432/tranga"
       TRANGA_JDBCCONNECTIONSTRING: "jdbc:postgresql://tranga-pg:5432/tranga"
       TRANGA_DATABASENAME: "tranga"
-      ConnectionStrings__messaging: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
-      MESSAGING_HOST: "messaging"
-      MESSAGING_PORT: "5672"
-      MESSAGING_USERNAME: "${RABBITMQUSER}"
-      MESSAGING_PASSWORD: "${RABBITMQPASSWORD}"
-      MESSAGING_URI: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
       POSTGRES_HOST: "tranga-pg"
       POSTGRES_PORT: "5432"
       POSTGRES_USER: "${POSTGRESUSER}"
@@ -116,8 +116,8 @@ services:
       POSTGRES_DATABASE: "tranga"
       RABBITMQ_HOST: "messaging"
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: "tranga"
-      RABBITMQ_PASSWORD: "tranga"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD_FILE: "/run/rabbitmq-secret/password"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
       AllowNSFW: "${ALLOWNSFW}"
@@ -129,6 +129,10 @@ services:
     expose:
       - "8080"
     volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: true
       - type: "volume"
         target: "/app/Covers"
         source: "Covers"
@@ -165,12 +169,6 @@ services:
       TRANGA_URI: "postgresql://${POSTGRESUSER}:${POSTGRESPASSWORD}@tranga-pg:5432/tranga"
       TRANGA_JDBCCONNECTIONSTRING: "jdbc:postgresql://tranga-pg:5432/tranga"
       TRANGA_DATABASENAME: "tranga"
-      ConnectionStrings__messaging: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
-      MESSAGING_HOST: "messaging"
-      MESSAGING_PORT: "5672"
-      MESSAGING_USERNAME: "${RABBITMQUSER}"
-      MESSAGING_PASSWORD: "${RABBITMQPASSWORD}"
-      MESSAGING_URI: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
       POSTGRES_HOST: "tranga-pg"
       POSTGRES_PORT: "5432"
       POSTGRES_USER: "${POSTGRESUSER}"
@@ -178,13 +176,18 @@ services:
       POSTGRES_DATABASE: "tranga"
       RABBITMQ_HOST: "messaging"
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: "tranga"
-      RABBITMQ_PASSWORD: "tranga"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD_FILE: "/run/rabbitmq-secret/password"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
       APPRISE_URL: "${APPRISE_URL:-http://apprise:8000}"
     expose:
       - "8080"
+    volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: true
     depends_on:
       tranga-pg:
         condition: "service_healthy"
@@ -209,12 +212,6 @@ services:
       TRANGA_URI: "postgresql://${POSTGRESUSER}:${POSTGRESPASSWORD}@tranga-pg:5432/tranga"
       TRANGA_JDBCCONNECTIONSTRING: "jdbc:postgresql://tranga-pg:5432/tranga"
       TRANGA_DATABASENAME: "tranga"
-      ConnectionStrings__messaging: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
-      MESSAGING_HOST: "messaging"
-      MESSAGING_PORT: "5672"
-      MESSAGING_USERNAME: "${RABBITMQUSER}"
-      MESSAGING_PASSWORD: "${RABBITMQPASSWORD}"
-      MESSAGING_URI: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
       POSTGRES_HOST: "tranga-pg"
       POSTGRES_PORT: "5432"
       POSTGRES_USER: "${POSTGRESUSER}"
@@ -222,13 +219,17 @@ services:
       POSTGRES_DATABASE: "tranga"
       RABBITMQ_HOST: "messaging"
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: "tranga"
-      RABBITMQ_PASSWORD: "tranga"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD_FILE: "/run/rabbitmq-secret/password"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
     expose:
       - "8080"
     volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: true
       - type: "volume"
         target: "/app/Covers"
         source: "Covers"
@@ -255,12 +256,6 @@ services:
       TRANGA_URI: "postgresql://${POSTGRESUSER}:${POSTGRESPASSWORD}@tranga-pg:5432/tranga"
       TRANGA_JDBCCONNECTIONSTRING: "jdbc:postgresql://tranga-pg:5432/tranga"
       TRANGA_DATABASENAME: "tranga"
-      ConnectionStrings__messaging: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
-      MESSAGING_HOST: "messaging"
-      MESSAGING_PORT: "5672"
-      MESSAGING_USERNAME: "${RABBITMQUSER}"
-      MESSAGING_PASSWORD: "${RABBITMQPASSWORD}"
-      MESSAGING_URI: "amqp://${RABBITMQUSER}:${RABBITMQPASSWORD}@messaging:5672"
       POSTGRES_HOST: "tranga-pg"
       POSTGRES_PORT: "5432"
       POSTGRES_USER: "${POSTGRESUSER}"
@@ -268,12 +263,17 @@ services:
       POSTGRES_DATABASE: "tranga"
       RABBITMQ_HOST: "messaging"
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: "tranga"
-      RABBITMQ_PASSWORD: "tranga"
+      RABBITMQ_USER: "guest"
+      RABBITMQ_PASSWORD_FILE: "/run/rabbitmq-secret/password"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
     expose:
       - "8080"
+    volumes:
+      - type: "volume"
+        target: "/run/rabbitmq-secret"
+        source: "rabbitmq-secret"
+        read_only: true
     depends_on:
       tranga-pg:
         condition: "service_healthy"
@@ -393,3 +393,4 @@ networks:
     driver: "bridge"
 volumes:
   Covers: {}
+  rabbitmq-secret: {}
