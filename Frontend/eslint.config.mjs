@@ -5,7 +5,7 @@ import vueI18n from '@intlify/eslint-plugin-vue-i18n';
 
 export default withNuxt(
     prettierConfig,
-    // Every user-visible text goes through i18n (see TRANSLATING.md): keys have to exist in en.json, messages have to be
+    // Every user-visible text goes through i18n (see i18n/i18n.config.ts): keys have to exist in en.json, messages have to be
     // valid, and text written directly into a template is reported so that it is not forgotten.
     ...vueI18n.configs['flat/recommended'],
     {
