@@ -18,18 +18,28 @@ public static partial class AppriseCatalog
     /// <exception cref="JsonException">The answer is not what apprise-api sends, e.g. because <c>APPRISE_URL</c> is wrong.</exception>
     public static async Task<AppriseService[]> GetServices(CancellationToken ct, HttpClient? client = null)
     {
-        using HttpRequestMessage request = new(HttpMethod.Get, $"{EnvVars.AppriseUrl.TrimEnd('/')}/details/");
-        // Without this apprise-api answers with a web page.
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        using HttpResponseMessage response = await (client ?? AppriseExtension.DefaultClient).SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-        Details details = await response.Content.ReadFromJsonAsync<Details>(Options, ct)
-                          ?? throw new JsonException("apprise-api returned no service details.");
+        Details details = await GetDetails(ct, client);
 
         return details.Schemas
             .Select(ToService)
             .OrderBy(service => service.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray();
+    }
+
+    /// <summary>Version of the Apprise library inside the apprise-api instance; apprise-api does not report its own.</summary>
+    /// <exception cref="HttpRequestException">Apprise is unreachable or did not answer with a success status.</exception>
+    /// <exception cref="JsonException">The answer is not what apprise-api sends, e.g. because <c>APPRISE_URL</c> is wrong.</exception>
+    public static async Task<string?> GetVersion(CancellationToken ct, HttpClient? client = null) => (await GetDetails(ct, client)).Version;
+
+    private static async Task<Details> GetDetails(CancellationToken ct, HttpClient? client)
+    {
+        using HttpRequestMessage request = new(HttpMethod.Get, $"{EnvVars.AppriseUrl.TrimEnd('/')}/details/");
+        // Without this apprise-api answers with a web page.
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        using HttpResponseMessage response = await (client ?? AppriseExtension.DefaultClient).SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Details>(Options, ct)
+               ?? throw new JsonException("apprise-api returned no service details.");
     }
 
     private static AppriseService ToService(Schema schema)
@@ -72,7 +82,7 @@ public static partial class AppriseCatalog
     [GeneratedRegex(@"\{(\w+)\}")]
     private static partial Regex Placeholder();
 
-    private sealed record Details(Schema[] Schemas);
+    private sealed record Details(string? Version, Schema[] Schemas);
 
     private sealed record Schema(string ServiceName, string? SetupUrl, string[]? Protocols, string[]? SecureProtocols, SchemaDetails Details);
 

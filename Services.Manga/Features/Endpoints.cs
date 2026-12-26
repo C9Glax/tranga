@@ -1,6 +1,7 @@
 using Common.Services;
 using Services.Manga.Features.Chapters;
 using Services.Manga.Features.CustomDownloaders;
+using Services.Manga.Features.Dependencies;
 using Services.Manga.Features.DownloadLinks;
 using Services.Manga.Features.File;
 using Services.Manga.Features.Manga;
@@ -41,6 +42,11 @@ internal sealed class Endpoints : EndpointsBuilder
         builder.MapGroup("/customDownloaders")
             .WithTags("Manga", "Download", "CustomDownloaders")
             .MapCustomDownloaderEndpoints();
+
+        builder.MapGroup("/dependencies")
+            .WithTags("Dependencies")
+            .MapGet(string.Empty, GetDependenciesEndpoint.Handle)
+            .WithSummary("Versions of the database and the message broker");
     }
 }
 

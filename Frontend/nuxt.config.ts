@@ -1,10 +1,26 @@
+// @ts-expect-error no Node types in this project (see e2e/tsconfig.json)
+import { execSync } from 'node:child_process';
 import { gitDescribeSync } from 'git-describe';
+
+declare const process: { env: Record<string, string | undefined> };
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 const gitInfo = (() => {
     try {
-        return gitDescribeSync({ dirtySemver: false });
+        // git-describe only looks at "v*" tags by default, releases are also tagged without the "v"
+        return gitDescribeSync({ dirtySemver: false, match: '*' });
+    } catch {
+        return null;
+    }
+})();
+
+// git-describe does not report the branch
+const gitBranch = (() => {
+    try {
+        return execSync('git rev-parse --abbrev-ref HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+            .toString()
+            .trim();
     } catch {
         return null;
     }
@@ -25,8 +41,11 @@ export default defineNuxtConfig({
         scalarDocsUrl: '',
         public: {
             api: { baseUrl: '' },
-            appVersion: gitInfo?.semverString ?? gitInfo?.raw ?? 'unknown',
-            appCommit: gitInfo?.hash ?? 'unknown',
+            // The Docker image is built without .git, there these come from build args (see Dockerfile).
+            appVersion: process.env.GIT_VERSION || gitInfo?.semverString || gitInfo?.raw || 'unknown',
+            // git-describe prefixes the hash with "g"
+            appCommit: process.env.GIT_COMMIT || gitInfo?.hash?.replace(/^g/, '').slice(0, 8) || 'unknown',
+            appBranch: process.env.GIT_BRANCH || gitBranch || 'unknown',
         },
     },
 

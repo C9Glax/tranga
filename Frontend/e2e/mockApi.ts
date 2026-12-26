@@ -19,6 +19,8 @@ const searchTest: ServicesMangaStepTestResult = {
     warnings: [],
 };
 
+const gitInfo = { sha: '0123abcd'.repeat(5), commit: '0123abcd', branch: 'external-connectors', version: '1.5.7', isDirty: false };
+
 export type MockApi = Awaited<ReturnType<typeof mockApi>>;
 
 export async function mockApi(context: BrowserContext, origin: string) {
@@ -89,6 +91,16 @@ export async function mockApi(context: BrowserContext, origin: string) {
         'GET /tasks': () => tasks,
         'GET /tasks/{id}': (_, taskId) => tasks.find((t) => t.taskId === taskId),
         'GET /tasks/{id}/logs': () => [],
+        'GET /mangas/gitinfo': () => gitInfo,
+        'GET /tasks/gitinfo': () => gitInfo,
+        'GET /notifications/gitinfo': () => gitInfo,
+        'GET /libraries/gitinfo': () => gitInfo,
+        'GET /auth/gitinfo': () => gitInfo,
+        'GET /mangas/dependencies': () => [
+            { name: 'PostgreSQL', version: '18.3' },
+            { name: 'RabbitMQ', version: null },
+        ],
+        'GET /notifications/dependencies': () => [{ name: 'Apprise', version: '1.9.5' }],
     };
 
     await context.route('**/*', async (route) => {

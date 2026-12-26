@@ -12,6 +12,11 @@ RUN npm install
 # Copy source code
 COPY . .
 
+# .git is not part of the build context: these fill the git info on the debug page (see nuxt.config.ts)
+ARG GIT_VERSION
+ARG GIT_COMMIT
+ARG GIT_BRANCH
+
 RUN npm run build
 
 # Production stage

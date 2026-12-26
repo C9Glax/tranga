@@ -69,4 +69,9 @@ export namespace ApiKeys {
         export const Libraries = 'GitInfo/Libraries';
         export const Auth = 'GitInfo/Auth';
     }
+
+    export namespace Dependencies {
+        export const Manga = 'Dependencies/Manga';
+        export const Notifications = 'Dependencies/Notifications';
+    }
 }

@@ -23,9 +23,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # full history + tags so git-describe (nuxt.config.ts) can derive an accurate version/commit
+          # full history + tags so git describe can derive an accurate version
           fetch-depth: 0
           fetch-tags: true
+
+      # the build context (./Frontend) has no .git, so the git info of the debug page is passed as build args
+      - name: Read git info
+        id: git
+        run: |
+          echo "version=$(git describe --tags)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
 
       # https://github.com/marketplace/actions/push-to-ghcr
       - name: Build and publish a Docker image for ${{ github.repository }}
@@ -37,6 +44,7 @@ jobs:
           platforms: linux/amd64
           github_token: ${{ secrets.GITHUB_TOKEN }}
           image_tag: external-connectors
+          extra_args: "--build-arg GIT_VERSION=${{ steps.git.outputs.version }} --build-arg GIT_COMMIT=${{ steps.git.outputs.commit }} --build-arg GIT_BRANCH=${{ github.ref_name }}"
           # optionally push to the Docker Hub (docker.io)
           # docker_io_token: ${{ secrets.DOCKER_IO_ACCESS_TOKEN }}  # see https://hub.docker.com/settings/security
           # customize the username to be used when pushing to the Docker Hub

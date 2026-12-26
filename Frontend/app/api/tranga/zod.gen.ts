@@ -31,6 +31,13 @@ export const zServicesMangaCustomDownloaderCapabilities = z.object({ flareSolver
 
 export type ServicesMangaCustomDownloaderCapabilitiesZodType = z.infer<typeof zServicesMangaCustomDownloaderCapabilities>;
 
+/**
+ * The version a third-party server of this installation reports about itself.
+ */
+export const zServicesMangaDependencyVersion = z.object({ name: z.string(), version: z.nullable(z.string()) });
+
+export type ServicesMangaDependencyVersionZodType = z.infer<typeof zServicesMangaDependencyVersion>;
+
 export const zServicesMangaDownloadExtension = z.object({
     downloadExtensionsId: z.uuid(),
     name: z.string(),
@@ -614,6 +621,13 @@ export const zServicesNotificationsAppriseService = z.object({
 });
 
 export type ServicesNotificationsAppriseServiceZodType = z.infer<typeof zServicesNotificationsAppriseService>;
+
+/**
+ * The version a third-party server of this installation reports about itself.
+ */
+export const zServicesNotificationsDependencyVersion = z.object({ name: z.string(), version: z.nullable(z.string()) });
+
+export type ServicesNotificationsDependencyVersionZodType = z.infer<typeof zServicesNotificationsDependencyVersion>;
 
 /**
  * Build commit/version/branch info for this service, sourced from devlooped/GitInfo at build time.
