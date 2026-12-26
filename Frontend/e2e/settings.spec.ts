@@ -1,10 +1,11 @@
 import { expect, screenshot, test, toasts, visit } from './test';
 
-test('shows the appearance settings', async ({ page }) => {
+test('shows the behavior settings', async ({ page }) => {
     await visit(page, '/settings');
-    await page.getByRole('tab', { name: 'Appearance' }).click();
+    await page.getByRole('tab', { name: 'Behavior' }).click();
     await expect(page.getByRole('radio')).toHaveCount(3);
-    await screenshot(page, 'settings-appearance');
+    await expect(page.getByLabel('Chapter naming scheme')).toBeEnabled();
+    await screenshot(page, 'settings-behavior');
 });
 
 const behaviorSettings = {
