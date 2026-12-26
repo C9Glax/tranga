@@ -4,6 +4,7 @@ using Services.Manga.Features.Settings;
 
 namespace Services.Manga.Tests.Features.Settings;
 
+[Collection(nameof(Common.Settings.Settings))] // changes static Settings, so not in parallel with the PATCH tests
 public class GetBehaviorSettingsEndpointTests : TrangaTest
 {
     [Fact]
@@ -19,6 +20,8 @@ public class GetBehaviorSettingsEndpointTests : TrangaTest
 
             Assert.Equal(Common.Settings.Settings.AllowNSFW, result.Value!.AllowNsfw);
             Assert.Equal(Common.Settings.Settings.AllowNSFWLocked, result.Value.AllowNsfwLocked);
+            Assert.Equal(Common.Settings.Settings.ChapterNamingScheme, result.Value.ChapterNamingScheme);
+            Assert.Equal(Common.Settings.Settings.ChapterNamingSchemeLocked, result.Value.ChapterNamingSchemeLocked);
         }
         finally
         {

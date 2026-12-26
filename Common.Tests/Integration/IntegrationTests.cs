@@ -9,6 +9,7 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Common.Tests.Integration;
 
+[Collection(nameof(Common.Settings.Settings))] // changes static Settings, see SettingsTests
 public class IntegrationTests : TrangaTest
 {
     [Fact]

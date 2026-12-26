@@ -3,7 +3,9 @@ using Common.Datatypes;
 namespace Common.Tests.Settings;
 
 // Settings holds static mutable state shared across the whole test process, so each test
-// restores the value it changed to avoid leaking state into other tests.
+// restores the value it changed to avoid leaking state into other tests. Classes that change Settings share a
+// collection, so they do not run in parallel.
+[Collection(nameof(Common.Settings.Settings))]
 public class SettingsTests
 {
     [Fact]
@@ -56,6 +58,7 @@ public class SettingsTests
     [Fact]
     public void ChapterNamingSchemeCanBeUpdatedAfterInitialization()
     {
+        Assert.SkipWhen(Common.Settings.Settings.ChapterNamingSchemeLocked, "ChapterNamingScheme is locked by the environment variable.");
         string original = Common.Settings.Settings.ChapterNamingScheme;
         try
         {
@@ -66,5 +69,15 @@ public class SettingsTests
         {
             Common.Settings.Settings.ChapterNamingScheme = original;
         }
+    }
+
+    [Fact]
+    public void ChapterNamingSchemeThrowsWhenLockedByEnvironmentVariable()
+    {
+        Assert.SkipUnless(Common.Settings.Settings.ChapterNamingSchemeLocked, "ChapterNamingScheme is not set through the environment variable.");
+
+        string original = Common.Settings.Settings.ChapterNamingScheme;
+        Assert.Throws<InvalidOperationException>(() => Common.Settings.Settings.ChapterNamingScheme = "%C");
+        Assert.Equal(original, Common.Settings.Settings.ChapterNamingScheme);
     }
 }

@@ -102,7 +102,16 @@
                 "description": "Include NSFW manga in search results and allow NSFW sources."
             },
             "updateFailed": "Failed to update setting.",
-            "updateFailedFallback": "Could not update the setting."
+            "updateFailedFallback": "Could not update the setting.",
+            "downloads": "Downloads",
+            "chapterNamingScheme": {
+                "label": "Chapter naming scheme",
+                "description": "%V is the volume, %C the chapter, %T the title. ?V(...) and ?T(...) are only kept if the chapter has one. File names keep only letters, digits, spaces, dots, hyphens and underscores. Files that are already downloaded are not renamed.",
+                "default": "Default: {scheme}",
+                "locked": "Set by the ChapterNamingScheme environment variable and cannot be changed here.",
+                "invalid": "The scheme needs %C outside of ?V(...) and ?T(...) and can be at most 200 characters.",
+                "saved": "Naming scheme saved."
+            }
         },
         "debug": {
             "about": "About",

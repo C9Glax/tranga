@@ -1373,7 +1373,9 @@
       "BehaviorSettings": {
         "required": [
           "allowNsfw",
-          "allowNsfwLocked"
+          "allowNsfwLocked",
+          "chapterNamingScheme",
+          "chapterNamingSchemeLocked"
         ],
         "type": "object",
         "properties": {
@@ -1381,6 +1383,12 @@
             "type": "boolean"
           },
           "allowNsfwLocked": {
+            "type": "boolean"
+          },
+          "chapterNamingScheme": {
+            "type": "string"
+          },
+          "chapterNamingSchemeLocked": {
             "type": "boolean"
           }
         }
@@ -2050,15 +2058,18 @@
         }
       },
       "PatchBehaviorSettingsRequest": {
-        "required": [
-          "allowNsfw"
-        ],
         "type": "object",
         "properties": {
           "allowNsfw": {
             "type": [
               "null",
               "boolean"
+            ]
+          },
+          "chapterNamingScheme": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
