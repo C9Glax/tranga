@@ -8,6 +8,7 @@ const TOUR_KEYS = [
     'search-button',
     'use-as-source',
     'go-to-manga',
+    'download-language',
     'more-download-links',
     'add-link',
     'match-download-link',
@@ -58,6 +59,8 @@ interface FirstDownloadStep extends TourStep {
      * anchors to the stable filter bar above them instead.
      */
     advanceSelector?: string;
+    /** Side of the anchor the popover opens on, below it by default. */
+    side?: 'top' | 'bottom';
 }
 
 interface TourApi {
@@ -125,6 +128,7 @@ export default defineNuxtPlugin({
             'search-button': null,
             'use-as-source': null,
             'go-to-manga': null,
+            'download-language': null,
             'more-download-links': null,
             'add-link': null,
             'match-download-link': null,
@@ -161,6 +165,18 @@ export default defineNuxtPlugin({
                 target: () => targets['go-to-manga'] ?? undefined,
                 title: 'tour.steps.goToManga.title',
                 body: 'tour.steps.goToManga.body',
+            },
+            // Before the download links: matching one starts the download.
+            {
+                key: 'download-language',
+                target: () => targets['download-language'] ?? undefined,
+                title: 'tour.steps.downloadLanguage.title',
+                body: 'tour.steps.downloadLanguage.body',
+                // keeping the default is fine, and opening the select must not advance: only picking a language does
+                manualNext: true,
+                advanceSelector: '.tour-download-language-options [role="option"]',
+                // the select opens downwards
+                side: 'top',
             },
             {
                 key: 'more-download-links',

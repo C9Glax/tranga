@@ -1,5 +1,10 @@
 <template>
-    <UPopover :open="visible" :reference="tour.reference.value" :content="{ side: 'bottom', sideOffset: 8 }" :dismissible="false" arrow>
+    <UPopover
+        :open="visible"
+        :reference="tour.reference.value"
+        :content="{ side: current?.side ?? 'bottom', sideOffset: 8 }"
+        :dismissible="false"
+        arrow>
         <template #content>
             <div class="p-4 max-w-xs space-y-3">
                 <div class="flex items-center justify-between gap-4">
@@ -41,7 +46,7 @@
 const { t } = useI18n();
 const { tour, canGoBack, goBack } = useNuxtApp().$tour;
 
-type CurrentStep = { title?: string; body?: string; key?: string; manualNext?: boolean } | undefined;
+type CurrentStep = { title?: string; body?: string; key?: string; manualNext?: boolean; side?: 'top' | 'bottom' } | undefined;
 const current = computed(() => tour.current.value as CurrentStep);
 
 // The steps hold i18n keys (see plugins/tour.ts).

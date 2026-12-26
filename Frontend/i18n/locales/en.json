@@ -410,6 +410,10 @@
                 "title": "Open the Manga page",
                 "body": "This is where you'll manage download links and see progress."
             },
+            "downloadLanguage": {
+                "title": "Choose the language",
+                "body": "Pick the language to download this series in before you match a source, as matching starts the download. Or keep the default, which is set under Settings → Behavior."
+            },
             "moreDownloadLinks": {
                 "title": "Find download sources",
                 "body": "Search extensions for chapters of this series."
