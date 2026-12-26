@@ -71,6 +71,20 @@ export type ServicesMangaContentRating = 'Safe' | 'Suggestive' | 'Erotica' | 'Po
 
 export type ServicesMangaCustomDownloaderCapabilities = { flareSolverrConfigured: boolean; allowPrivateHosts: boolean };
 
+/**
+ * The version a third-party server of this installation reports about itself.
+ */
+export type ServicesMangaDependencyVersion = {
+    /**
+     * Name of the software, e.g. `PostgreSQL`.
+     */
+    name: string;
+    /**
+     * The reported version, `null` if the server could not be asked.
+     */
+    version: null | string;
+};
+
 export type ServicesMangaDownloadExtension = { downloadExtensionsId: string; name: string; iconUrl: string; isCustom: boolean };
 
 export type ServicesMangaDownloadExtensionsList = { extensions?: Array<ServicesMangaDownloadExtension> };
@@ -655,6 +669,20 @@ export type ServicesNotificationsAppriseServiceField = {
      * What can be entered into a list, including the prefix of each kind of entry.
      */
     hint: null | string;
+};
+
+/**
+ * The version a third-party server of this installation reports about itself.
+ */
+export type ServicesNotificationsDependencyVersion = {
+    /**
+     * Name of the software, e.g. `PostgreSQL`.
+     */
+    name: string;
+    /**
+     * The reported version, `null` if the server could not be asked.
+     */
+    version: null | string;
 };
 
 /**
@@ -1639,6 +1667,17 @@ export type PostMangasCustomDownloadersTestResponses = {
 export type PostMangasCustomDownloadersTestResponse =
     PostMangasCustomDownloadersTestResponses[keyof PostMangasCustomDownloadersTestResponses];
 
+export type GetMangasDependenciesData = { body?: never; path?: never; query?: never; url: '/mangas/dependencies' };
+
+export type GetMangasDependenciesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ServicesMangaDependencyVersion>;
+};
+
+export type GetMangasDependenciesResponse = GetMangasDependenciesResponses[keyof GetMangasDependenciesResponses];
+
 export type ServicesMangaGetGitInfoData = { body?: never; path?: never; query?: never; url: '/mangas/gitinfo' };
 
 export type ServicesMangaGetGitInfoResponses = {
@@ -2023,6 +2062,17 @@ export type DeleteNotificationsExtensionsByExtensionIdResponses = {
      */
     200: unknown;
 };
+
+export type GetNotificationsDependenciesData = { body?: never; path?: never; query?: never; url: '/notifications/dependencies' };
+
+export type GetNotificationsDependenciesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ServicesNotificationsDependencyVersion>;
+};
+
+export type GetNotificationsDependenciesResponse = GetNotificationsDependenciesResponses[keyof GetNotificationsDependenciesResponses];
 
 export type ServicesNotificationsGetGitInfoData = { body?: never; path?: never; query?: never; url: '/notifications/gitinfo' };
 

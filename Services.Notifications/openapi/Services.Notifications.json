@@ -279,6 +279,29 @@
         }
       }
     },
+    "/notifications/dependencies": {
+      "get": {
+        "tags": [
+          "Dependencies"
+        ],
+        "summary": "Version of the Apprise instance.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DependencyVersion"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/notifications/gitinfo": {
       "get": {
         "tags": [
@@ -397,6 +420,27 @@
           }
         },
         "description": "One value of a service URL."
+      },
+      "DependencyVersion": {
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the software, e.g. `PostgreSQL`."
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reported version, `null` if the server could not be asked."
+          }
+        },
+        "description": "The version a third-party server of this installation reports about itself."
       },
       "GitInfoResponse": {
         "required": [
@@ -599,6 +643,9 @@
   "tags": [
     {
       "name": "Notifications"
+    },
+    {
+      "name": "Dependencies"
     },
     {
       "name": "GitInfo"

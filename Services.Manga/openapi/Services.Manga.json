@@ -1393,6 +1393,29 @@
         }
       }
     },
+    "/mangas/dependencies": {
+      "get": {
+        "tags": [
+          "Dependencies"
+        ],
+        "summary": "Versions of the database and the message broker",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DependencyVersion"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mangas/gitinfo": {
       "get": {
         "tags": [
@@ -1561,6 +1584,27 @@
             "type": "boolean"
           }
         }
+      },
+      "DependencyVersion": {
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the software, e.g. `PostgreSQL`."
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reported version, `null` if the server could not be asked."
+          }
+        },
+        "description": "The version a third-party server of this installation reports about itself."
       },
       "DownloadExtension": {
         "required": [
@@ -2721,6 +2765,9 @@
     },
     {
       "name": "CustomDownloaders"
+    },
+    {
+      "name": "Dependencies"
     },
     {
       "name": "GitInfo"

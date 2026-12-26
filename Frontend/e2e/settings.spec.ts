@@ -16,6 +16,26 @@ const behaviorSettings = {
     downloadLanguage: 'en',
 };
 
+test('links the versions of the services and their dependencies', async ({ page }) => {
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Debug' }).click();
+
+    const row = (name: string) => page.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) });
+    const link = (service: string, name: string) => row(service).getByRole('link', { name, exact: true });
+    const repository = 'https://github.com/C9Glax/tranga';
+
+    await expect(link('Manga', '1.5.7')).toHaveAttribute('href', `${repository}/pkgs/container/tranga-services_manga`);
+    await expect(link('Manga', '0123abcd')).toHaveAttribute('href', `${repository}/commit/0123abcd`);
+    await expect(link('Manga', 'external-connectors')).toHaveAttribute('href', `${repository}/tree/external-connectors`);
+    await expect(link('PostgreSQL', '18.3')).toHaveAttribute('href', 'https://www.postgresql.org/docs/release/18.3/');
+    await expect(link('Apprise', '1.9.5')).toHaveAttribute('href', 'https://github.com/caronc/apprise/releases/tag/v1.9.5');
+    // a server that could not be asked has nothing to link to
+    await expect(row('RabbitMQ')).toContainText('unknown');
+    await expect(row('RabbitMQ').getByRole('link')).toHaveCount(0);
+    // the frontend's own values are those of the checkout it was built from
+    await expect(row('Frontend').getByRole('link')).toHaveCount(3);
+});
+
 test('sets the download language', async ({ page }) => {
     await page.route('**/api/mangas/settings/behavior', (route) => route.fulfill({ json: behaviorSettings }));
     await visit(page, '/settings');

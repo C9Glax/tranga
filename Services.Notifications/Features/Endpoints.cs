@@ -1,11 +1,13 @@
 using Common.Services;
+using Services.Notifications.Features.Dependencies;
 using Services.Notifications.Features.Extensions;
 using Services.Notifications.Features.Extensions.PutExtensions;
 
 namespace Services.Notifications.Features;
 
 /// <summary>
-/// Root endpoint builder for the Notifications service; maps the <c>/extensions</c> route group used to manage notification extensions.
+/// Root endpoint builder for the Notifications service; maps the <c>/extensions</c> route group used to manage notification extensions
+/// and <c>/dependencies</c>.
 /// </summary>
 public sealed class Endpoints : EndpointsBuilder
 {
@@ -15,6 +17,11 @@ public sealed class Endpoints : EndpointsBuilder
         builder.MapGroup("/extensions")
             .WithTags("Notifications")
             .MapExtensionsEndpoints();
+
+        builder.MapGroup("/dependencies")
+            .WithTags("Dependencies")
+            .MapGet(string.Empty, GetDependenciesEndpoint.Handle)
+            .WithSummary("Version of the Apprise instance.");
     }
 }
 
