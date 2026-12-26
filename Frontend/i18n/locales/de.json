@@ -177,8 +177,7 @@
             "metadataEntries": "Metadateneinträge",
             "tasks": "Manga Vorgänge",
             "downloads": "Manga Downloads",
-            "actions": "Aktionen",
-            "downloadTasks": "Manga Downloadvorgänge"
+            "actions": "Aktionen"
         },
         "empty": {
             "title": "Hier ist nichts!",
