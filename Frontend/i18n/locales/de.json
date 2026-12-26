@@ -11,12 +11,8 @@
         "unnamed": "(unbenannt)",
         "name": "Name",
         "username": "Benutzername",
-        "host": "Host",
-        "port": "Port",
         "apiKey": "API Schlüssel",
         "add": "Hinzufügen",
-        "topic": "Thema",
-        "token": "Token",
         "nsfw": "NSFW",
         "chapters": "Kapitel",
         "filter": "Filter",
@@ -158,10 +154,6 @@
         "notifications": {
             "add": "Erweiterung hinzufügen",
             "serviceUrl": "Dienst URL",
-            "appToken": "AppToken",
-            "webhookId": "Webhook ID",
-            "webhookToken": "Webhook Token",
-            "chatId": "Chat ID",
             "toast": {
                 "addFailed": "Konnte Erweiterung nicht hinzufügen!",
                 "added": "Erweiterung hinzugefügt.",
