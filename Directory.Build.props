@@ -1,7 +1,5 @@
 <Project>
 
-    <!-- Codestyle: explicit types instead of `var`, so a variable's type is readable without looking elsewhere. -->
-
     <PropertyGroup>
         <!-- We only consume ThisAssembly.Git.* (see Common.Services/Service.cs) for logging/the /gitinfo endpoint.
              GitInfo's own $(Version)/$(PackageVersion) assignment is disabled: it produces an invalid NuGet version

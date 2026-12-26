@@ -94,7 +94,7 @@ Open <http://localhost:5000>. Change settings in `.env`, not in the compose file
 - [Configuration](EnvVars.md): environment variables
 - [Translating](Frontend/TRANSLATING.md), on [Weblate](https://hosted.weblate.org/projects/tranga/)
 
-Pull requests are welcome.
+Pull requests are welcome, see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Built With
 
@@ -121,12 +121,6 @@ Pull requests are welcome.
 ## License
 
 [GNU GPLv3](LICENSE)
-
-## Acknowledgments
-
-* [Choose an Open Source License](https://choosealicense.com)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template/tree/master)
-* [Shields.io](https://shields.io/)
 
 ## Star History
 

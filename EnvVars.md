@@ -20,9 +20,6 @@ but not passed through by the shipped compose file.
 | POSTGRES_USER | `POSTGRESUSER` | `postgres` | Database user |
 | POSTGRES_PASSWORD | `POSTGRESPASSWORD` | `postgres` | Database password |
 
-Leave `RABBITMQUSER` and `RABBITMQPASSWORD` in `.env` at `tranga`: they only reach RabbitMQ, the services have `tranga`
-written into the compose file.
-
 If `MangaDirectory` does not exist on the host, Docker creates it owned by `root`. Create it first, or `chown` it to
 `PUID:PGID`.
 
@@ -38,10 +35,6 @@ $b = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]:
 |---|---|---|
 | WORKERS_MIN | `1` | Task workers always running |
 | WORKERS_MAX | half the CPU count | Most task workers |
-| RABBITMQ_HOST | required | RabbitMQ host |
-| RABBITMQ_PORT | required | RabbitMQ port |
-| RABBITMQ_USER | required | RabbitMQ user |
-| RABBITMQ_PASSWORD | required | RabbitMQ password |
 | POSTGRES_HOST | `tranga-pg` | Database host |
 | POSTGRES_PORT | `5432` | Database port |
 | DBName | `tranga` | Database name |
