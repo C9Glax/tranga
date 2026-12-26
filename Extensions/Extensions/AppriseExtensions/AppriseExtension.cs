@@ -11,7 +11,7 @@ namespace Extensions.Extensions.AppriseExtensions;
 public class AppriseExtension(string serviceUrl, HttpClient? client = null) : INotificationExtension
 {
     // Deliberately without retries: repeating a request that partly succeeded would send the message twice.
-    private static readonly HttpClient DefaultClient = new();
+    internal static readonly HttpClient DefaultClient = new();
 
     public string ServiceUrl { get; init; } = serviceUrl;
 

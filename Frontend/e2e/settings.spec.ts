@@ -13,10 +13,33 @@ test('reports a notification extension that cannot be added', async ({ page }) =
     await visit(page, '/settings');
     await page.getByRole('tab', { name: 'Notifications' }).click();
     await page.getByRole('button', { name: 'Add extension' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Unreachable');
+    await page.getByRole('tabpanel', { name: 'Apprise' }).getByLabel('Name', { exact: true }).fill('Unreachable');
     await page.getByLabel('Service Url').fill('ntfy://does-not-exist/topic');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(toasts(page).filter({ hasText: 'Failed adding extension!' })).toBeVisible();
+});
+
+test('adds a notification extension from the fields of a service', async ({ page }) => {
+    await page.route('**/api/notifications/extensions/apprise', (route) => route.fulfill({ json: {} }));
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Notifications' }).click();
+    await page.getByRole('button', { name: 'Add extension' }).click();
+    // the other tabs have fields of the same names, they are only hidden
+    const form = page.getByRole('tabpanel', { name: 'Apprise' });
+    await form.getByLabel('Name', { exact: true }).fill('Phone');
+    await form.getByLabel('Service', { exact: true }).click();
+    await page.getByRole('option', { name: 'Gotify' }).click();
+    await form.getByLabel('Hostname').fill('https://gotify.example.com/');
+    await expect(form.getByText('Some values are still missing')).toBeVisible();
+    await form.getByLabel('Token').fill('AbC123');
+    // looking at another tab must not throw away what was filled in
+    await page.getByRole('tab', { name: 'Discord' }).click();
+    await page.getByRole('tab', { name: 'Apprise' }).click();
+
+    const request = page.waitForRequest((r) => r.method() === 'PUT');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    expect((await request).postDataJSON()).toMatchObject({ name: 'Phone', serviceUrl: 'gotifys://gotify.example.com/AbC123' });
+    await expect(toasts(page).filter({ hasText: 'Added extension.' })).toBeVisible();
 });
 
 test('adds a custom source from an example', async ({ page, api }) => {

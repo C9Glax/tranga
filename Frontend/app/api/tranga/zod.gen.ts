@@ -574,6 +574,33 @@ export const zServicesTasksWorker = z.object({
 export type ServicesTasksWorkerZodType = z.infer<typeof zServicesTasksWorker>;
 
 /**
+ * One value of a service URL.
+ */
+export const zServicesNotificationsAppriseServiceField = z.object({
+    key: z.string(),
+    name: z.string(),
+    secret: z.boolean(),
+    listDelimiter: z.nullable(z.string()),
+    choices: z.nullable(z.array(z.string())),
+    hint: z.nullable(z.string()),
+});
+
+export type ServicesNotificationsAppriseServiceFieldZodType = z.infer<typeof zServicesNotificationsAppriseServiceField>;
+
+/**
+ * A service Apprise can send notifications to.
+ */
+export const zServicesNotificationsAppriseService = z.object({
+    name: z.string(),
+    setupUrl: z.nullable(z.string()),
+    schemas: z.array(z.string()),
+    templates: z.array(z.string()),
+    fields: z.array(zServicesNotificationsAppriseServiceField),
+});
+
+export type ServicesNotificationsAppriseServiceZodType = z.infer<typeof zServicesNotificationsAppriseService>;
+
+/**
  * Build commit/version/branch info for this service, sourced from devlooped/GitInfo at build time.
  */
 export const zServicesNotificationsGitInfoResponse = z.object({

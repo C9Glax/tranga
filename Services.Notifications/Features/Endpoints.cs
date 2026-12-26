@@ -35,6 +35,9 @@ internal static class EndpointHelpers
         
         builder.MapPut("/apprise", PutExtensionAppriseEndpoint.Handle)
             .WithSummary("Add an Apprise notification extension.");
+
+        builder.MapGet("/apprise/services", GetAppriseServicesEndpoint.Handle)
+            .WithSummary("Get the services supported by Apprise.");
         
         builder.MapPut("/discord", PutExtensionDiscordEndpoint.Handle)
             .WithSummary("Add a Discord notification extension.");

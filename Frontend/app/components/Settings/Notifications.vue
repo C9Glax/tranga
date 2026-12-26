@@ -12,15 +12,20 @@
             <template #content>
                 <UCard class="m-0.5 mt-2">
                     <div class="flex flex-col gap-4">
-                        <UTabs v-model="active" :items="items" orientation="vertical" value-key="slot" class="h-62">
+                        <UTabs
+                            v-model="active"
+                            :items="items"
+                            orientation="vertical"
+                            value-key="slot"
+                            :unmount-on-hide="false"
+                            class="min-h-62"
+                            :ui="{ root: 'items-start' }">
                             <template #apprise>
                                 <UForm :state="state" class="flex flex-col gap-4">
                                     <UFormField :label="$t('common.name')" name="name">
                                         <UInput v-model="state.name" class="w-full" />
                                     </UFormField>
-                                    <UFormField :label="$t('settings.notifications.serviceUrl')" name="serviceUrl">
-                                        <UInput v-model="state.serviceUrl" class="w-full" />
-                                    </UFormField>
+                                    <NotificationAppriseForm v-model:service-url="state.serviceUrl" />
                                 </UForm>
                             </template>
 
