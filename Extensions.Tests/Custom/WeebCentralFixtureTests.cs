@@ -66,7 +66,7 @@ public sealed class WeebCentralFixtureTests : Common.Tests.TrangaTest, IDisposab
         MangaInfo manga = new(_extension.Identifier, "One Piece", $"{_site.BaseUrl}/series/{SeriesId}/One-Piece",
             $"{_site.BaseUrl}/series/{SeriesId}/One-Piece", new TrangaImage());
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(5, chapters.Count);
@@ -90,7 +90,7 @@ public sealed class WeebCentralFixtureTests : Common.Tests.TrangaTest, IDisposab
             """);
         string series = $"{_site.BaseUrl}/series/NAMES/Names";
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(new MangaInfo(_extension.Identifier, "Names", series, series, new TrangaImage()), ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(new MangaInfo(_extension.Identifier, "Names", series, series, new TrangaImage()), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["232.8", "12", "5"], chapters.Select(c => c.Number)); // "Extra" has no number

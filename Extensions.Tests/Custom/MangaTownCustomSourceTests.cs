@@ -54,7 +54,7 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
     {
         MangaInfo manga = new(_extension.Identifier, "Naruto dj - Family Wedding", SeriesUrl, SeriesUrl, new TrangaImage());
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
 
         Assert.NotNull(chapters);
         ChapterInfo chapter = Assert.Single(chapters);
@@ -67,7 +67,7 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
     public async Task EveryPageOfAChapterIsDownloaded()
     {
         MangaInfo manga = new(_extension.Identifier, "Naruto dj - Family Wedding", SeriesUrl, SeriesUrl, new TrangaImage());
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
         Assert.NotNull(chapters);
 
         // The chapter has two pages, each on its own HTML page. GetChapterImages re-encodes every page, so anything

@@ -33,7 +33,7 @@ public static class MetadataExtensionsCollection
     public static List<SearchResult> Search((IMetadataExtension Extension, SearchQuery Query)[] searches, CancellationToken ct)
     {
         List<Task<List<SearchResult>?>> tasks = searches.Select(s => SearchSafe(s.Extension,
-            s.Query.Language is null ? s.Query with { Language = Settings.DownloadLanguage } : s.Query, ct)).ToList();
+            s.Query.Language is null ? s.Query with { Language = Settings.DefaultDownloadLanguage } : s.Query, ct)).ToList();
 
         Task.WaitAll(tasks, ct);
 

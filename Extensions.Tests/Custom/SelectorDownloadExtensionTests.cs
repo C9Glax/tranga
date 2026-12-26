@@ -310,7 +310,7 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
             Chapters = Definition().Chapters with { NextPage = new SelectorField { Selector = "a.next", Attribute = "href" } }
         };
 
-        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), ct);
+        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["3", "2.5", "1"], chapters.Select(c => c.Number));
@@ -332,7 +332,7 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
             Chapters = Definition().Chapters with { NextPage = new SelectorField { Selector = "a.next", Attribute = "href" } }
         };
 
-        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), ct);
+        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Single(chapters);
@@ -349,7 +349,7 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
             Chapters = Definition().Chapters with { UrlTemplate = "/api/{id}/chapters" }
         };
 
-        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/42/some-slug"), ct);
+        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/42/some-slug"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal("9", Assert.Single(chapters).Number);
@@ -374,7 +374,7 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
             }
         };
 
-        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), ct);
+        List<ChapterInfo>? chapters = await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/series/1"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["2", "1"], chapters.Select(c => c.Number));
@@ -413,12 +413,12 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
             SeriesUrlPattern = $"^{System.Text.RegularExpressions.Regex.Escape(_site.BaseUrl)}/series/(?<id>\\d+)"
         };
 
-        Assert.Null(await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/other/42"), ct));
+        Assert.Null(await Extension(definition).GetChapters(Manga($"{_site.BaseUrl}/other/42"), "en"!, ct));
     }
 
     [Fact]
     public async Task ChaptersAreNullWhenThePageIsMissing() =>
-        Assert.Null(await Extension().GetChapters(Manga($"{_site.BaseUrl}/series/404"), ct));
+        Assert.Null(await Extension().GetChapters(Manga($"{_site.BaseUrl}/series/404"), "en"!, ct));
 
     #endregion
 

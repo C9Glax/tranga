@@ -177,7 +177,7 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     public async Task<List<MangaInfo>?> SearchDownload(SearchQuery query, CancellationToken ct)
     {
         // A website only has series in its own languages, so a search in another one finds nothing.
-        Language language = query.Language ?? Settings.DownloadLanguage;
+        Language language = new(query.Language ?? Settings.DefaultDownloadLanguage);
         if (!_definition.Languages.Any(language.Equals) || string.IsNullOrWhiteSpace(query.Title))
             return [];
 
@@ -292,7 +292,7 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     #region Chapters
 
     /// <inheritdoc />
-    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct)
+    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct)
     {
         // The placeholders of the chapter list URL: {url} and the groups of the series URL pattern. A URL that does not
         // match the pattern is not a series of this source.

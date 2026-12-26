@@ -38,7 +38,14 @@ internal sealed class FakeDownloadExtension : IDownloadExtension
 
     public string? ParseIdentifierFromUrl(string url) => url.StartsWith(SeriesUrlPrefix, StringComparison.Ordinal) ? url : null;
 
-    public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct) => Task.FromResult(Chapters);
+    /// <summary>The language <see cref="GetChapters"/> was last asked for.</summary>
+    public Language? RequestedLanguage { get; private set; }
+
+    public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct)
+    {
+        RequestedLanguage = language;
+        return Task.FromResult(Chapters);
+    }
 
     public Task<TrangaImage?> GetCover(MangaInfo mangaInfo, CancellationToken ct)
     {

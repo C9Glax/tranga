@@ -112,7 +112,19 @@ public sealed class MangaDex : IDownloadExtension, IMetadataExtension
     private static readonly Anonymous9[] AllContentRatings =
         [Anonymous9.Safe, Anonymous9.Suggestive, Anonymous9.Erotica, Anonymous9.Pornographic];
 
-    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct)
+    /// <summary>
+    /// MangaDex's code for a language. It only keeps the region for a few of them, and has its own for Latin American
+    /// Spanish.
+    /// </summary>
+    internal static string ToMangaDexLanguage(Language language) => language.Name switch
+    {
+        "es-419" => "es-la",
+        "pt-BR" => "pt-br",
+        "zh-HK" => "zh-hk",
+        _ => language.TwoLetterISOLanguageName
+    };
+
+    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct)
     {
         int offset = 0;
         int total = 0;
@@ -125,7 +137,7 @@ public sealed class MangaDex : IDownloadExtension, IMetadataExtension
                 offset: offset,
                 limit: limit,
                 // https://api.mangadex.org/docs/3-enumerations/#language-codes--localization
-                translatedLanguage: [Settings.DownloadLanguage.TwoLetterISOLanguageName],
+                translatedLanguage: [ToMangaDexLanguage(language)],
                 // The API excludes "pornographic" chapters unless asked for explicitly. The manga itself was already
                 // chosen (and NSFW-filtered when searching), so every chapter of it has to be listed.
                 contentRating: AllContentRatings,

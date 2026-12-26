@@ -25,6 +25,16 @@ public sealed class MangaDexTests : DownloadExtensionTests<MangaDex>
         Assert.True(testManga.Cover.Length > 0);
     }
 
+    [Theory]
+    [InlineData("en", "en")]
+    [InlineData("de-DE", "de")]
+    [InlineData("pt", "pt")]
+    [InlineData("pt-BR", "pt-br")]
+    [InlineData("es-419", "es-la")]
+    [InlineData("zh-HK", "zh-hk")]
+    public void LanguagesAreRequestedWithTheirMangaDexCode(string language, string expected) =>
+        Assert.Equal(expected, MangaDex.ToMangaDexLanguage(new Language(language)));
+
     [Fact]
     public async Task CoverOfASeriesAddedByUrlIsDownloaded()
     {
@@ -63,7 +73,7 @@ public sealed class MangaDexTests : DownloadExtensionTests<MangaDex>
             "f9c33607-9180-4ba6-b85c-e4b5faee7192",
             new TrangaImage()
         );
-        List<ChapterInfo>? chapters = await _extension.GetChapters(chapterInfo, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(chapterInfo, "en"!, ct);
         Assert.NotNull(chapters);
         Assert.NotEmpty(chapters);
         Assert.True(chapters.Count > 100); // multiple pages

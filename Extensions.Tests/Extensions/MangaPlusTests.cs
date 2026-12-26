@@ -186,7 +186,7 @@ public sealed class MangaPlusTests : DownloadExtensionTests<MangaPlus>
     {
         MangaInfo manga = new(_extension.Identifier, "ONE PIECE", OnePieceUrl, "100020", new Common.Helpers.TrangaImage());
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.NotEmpty(chapters);
@@ -203,10 +203,41 @@ public sealed class MangaPlusTests : DownloadExtensionTests<MangaPlus>
     }
 
     [Fact]
-    public async Task ChaptersOfUnknownTitleReturnNull()
+    public async Task ChaptersOfAnotherCatalogueAreListedAndTheirImagesDownloaded()
+    {
+        List<MangaInfo>? result = await _extension.SearchDownload(new SearchQuery { Title = "one piece", Language = "es" }, ct);
+        Assert.NotNull(result);
+        MangaInfo manga = result.First(m => m.Title.Equals("ONE PIECE", StringComparison.OrdinalIgnoreCase));
+
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "es"!, ct);
+        Assert.NotNull(chapters);
+        Assert.NotEmpty(chapters);
+        List<ChapterImage>? images = await ((IDownloadExtension)_extension).GetChapterImages(chapters.First(), ct);
+
+        Assert.NotNull(images);
+        Assert.NotEmpty(images);
+    }
+
+    [Theory]
+    [InlineData("de")] // published by MANGA Plus, but not the language of this title
+    [InlineData("ja")] // not published by MANGA Plus
+    public async Task ATitleHasNoChaptersInAnotherLanguage(string language)
+    {
+        MangaInfo manga = new(_extension.Identifier, "ONE PIECE", OnePieceUrl, "100020", new Common.Helpers.TrangaImage());
+
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, new Common.Datatypes.Language(language), ct);
+
+        Assert.NotNull(chapters);
+        Assert.Empty(chapters);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ja")]
+    public async Task ChaptersOfUnknownTitleReturnNull(string language)
     {
         MangaInfo manga = new(_extension.Identifier, "?", "https://mangaplus.shueisha.co.jp/titles/1", "1", new Common.Helpers.TrangaImage());
-        Assert.Null(await _extension.GetChapters(manga, ct));
+        Assert.Null(await _extension.GetChapters(manga, new Common.Datatypes.Language(language), ct));
     }
 
     #endregion

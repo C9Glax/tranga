@@ -1,7 +1,9 @@
+using Common.Datatypes;
 using Extensions;
 using Extensions.Data;
 using Microsoft.EntityFrameworkCore;
 using Services.Manga.Database;
+using Services.Manga.Database.Helpers;
 using Services.Manga.Helpers;
 using Services.Tasks.TaskTypes;
 
@@ -44,11 +46,12 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
             return;
         }
 
-        logger.LogDebug("Getting chapters...");
+        Language language = await _ctx.GetDownloadLanguage(manga, stoppingToken);
+        logger.LogDebug("Getting chapters in {Language}...", language);
         List<ChapterInfo>? chapters;
         try
         {
-            chapters = await extension.GetChapters(link.ToMangaInfo(), stoppingToken);
+            chapters = await extension.GetChapters(link.ToMangaInfo(), language, stoppingToken);
         }
         catch (Exception e) when (!stoppingToken.IsCancellationRequested)
         {
@@ -92,11 +95,23 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
     /// otherwise (e.g. extras without a number that share a fallback number) a separate <see cref="DbChapter"/> is created.
     /// Links added during this run are not visible to database queries yet, so they are tracked in memory to keep the
     /// same chapter from receiving two links for one extension (also when the chapter was loaded from the database).
+    /// <para>
+    /// The number of a downloaded chapter whose identifier the extension no longer lists (e.g. it was downloaded in
+    /// another language) is taken: adding it again would show it twice and could overwrite its file.
+    /// </para>
     /// </summary>
     internal static async Task<(int AddedChapters, int AddedLinks, int SkippedExisting)> MergeChaptersAsync(
-        MangaContext ctx, DbManga manga, IEnumerable<ChapterInfo> chapters, ILogger logger, CancellationToken ct)
+        MangaContext ctx, DbManga manga, IReadOnlyCollection<ChapterInfo> chapters, ILogger logger, CancellationToken ct)
     {
         int addedLinks = 0, addedChapters = 0, skippedExisting = 0;
+        Guid[] extensions = chapters.Select(c => c.ExtensionIdentifier).Distinct().ToArray();
+        string[] listed = chapters.Select(c => c.Identifier).ToArray();
+        HashSet<string> downloadedNumbers = (await ctx.Chapters
+            .Where(c => c.MangaId == manga.MangaId &&
+                        c.DownloadLinks!.Any(l => l.FileId != null) &&
+                        c.DownloadLinks!.Any(l => extensions.Contains(l.DownloadExtension) && !listed.Contains(l.Identifier)))
+            .Select(c => c.Number)
+            .ToListAsync(ct)).ToHashSet();
         // Chapters and links added during this run are not visible to database queries yet.
         List<DbChapter> batch = [];
         HashSet<(Guid Extension, string Identifier)> batchLinks = [];
@@ -107,11 +122,12 @@ internal sealed class GetMangaChaptersTask(Guid mangaId) : RunOnceTask(GetMangaC
         {
             logger.LogTrace("Processing chapter {Number} '{Title}' ({Identifier}) from {Extension}...", info.Number,
                 info.Title, info.Identifier, info.ExtensionIdentifier);
-            if (batchLinks.Contains((info.ExtensionIdentifier, info.Identifier)) ||
+            if (downloadedNumbers.Contains(info.Number) ||
+                batchLinks.Contains((info.ExtensionIdentifier, info.Identifier)) ||
                 await ctx.ChapterDownloadLinks.AnyAsync(
                     d => d.DownloadExtension == info.ExtensionIdentifier && d.Identifier == info.Identifier, ct))
             {
-                logger.LogTrace("DownloadLink {Extension} {Identifier} already exists (chapter {Number}).",
+                logger.LogTrace("Skipping {Extension} {Identifier}, chapter {Number} already exists.",
                     info.ExtensionIdentifier, info.Identifier, info.Number);
                 skippedExisting++;
                 continue;

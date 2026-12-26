@@ -53,7 +53,7 @@ public sealed class WeebCentralCustomSourceTests : Common.Tests.TrangaTest, IDis
     {
         MangaInfo manga = new(_extension.Identifier, "One Piece", OnePieceUrl, OnePieceUrl, new TrangaImage());
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.True(chapters.Count > 1000, $"expected more than 1000 chapters, got {chapters.Count}");
@@ -70,7 +70,7 @@ public sealed class WeebCentralCustomSourceTests : Common.Tests.TrangaTest, IDis
     public async Task ImagesDecodeAsImages()
     {
         MangaInfo manga = new(_extension.Identifier, "One Piece", OnePieceUrl, OnePieceUrl, new TrangaImage());
-        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
         Assert.NotNull(chapters);
 
         // GetChapterImages re-encodes every page, so anything that is not an image makes it return null.

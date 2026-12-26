@@ -21,8 +21,7 @@ namespace Extensions.Extensions;
 /// <item>page images are served XOR-encrypted with a per-page hex key, and are only served with the chapter's
 /// <c>Plus-Vw-Token</c> header.</item>
 /// </list>
-/// MANGA Plus publishes one catalogue per language; the language used is <see cref="Settings.DownloadLanguage"/>
-/// (or the query's language when searching).
+/// MANGA Plus publishes one catalogue per language: a title only has chapters in the language of its catalogue.
 /// </para>
 /// </summary>
 public sealed class MangaPlus : IDownloadExtension
@@ -40,6 +39,9 @@ public sealed class MangaPlus : IDownloadExtension
 
     private const string ApiUrl = "https://jumpg-webapi.tokyo-cdn.com/api";
     private const int MaxSearchResults = 10;
+
+    // The API wants a language on every request. For a cover or a chapter the id already picks the content.
+    private const string AnyContentLanguage = "eng";
 
     // Identifies this process to the API; the real web client generates one per page load.
     private static readonly string SessionToken = Guid.NewGuid().ToString();
@@ -99,7 +101,7 @@ public sealed class MangaPlus : IDownloadExtension
 
     public async Task<List<MangaInfo>?> SearchDownload(SearchQuery query, CancellationToken ct)
     {
-        if (!TryGetLanguage(query.Language ?? Settings.DownloadLanguage, out MangaPlusLanguage language))
+        if (!TryGetLanguage(query.Language ?? Settings.DefaultDownloadLanguage, out MangaPlusLanguage language))
             return [];
         if (string.IsNullOrWhiteSpace(query.Title))
             return [];
@@ -159,7 +161,7 @@ public sealed class MangaPlus : IDownloadExtension
     public async Task<TrangaImage?> GetCover(MangaInfo mangaInfo, CancellationToken ct)
     {
         // Unlike the chapters, the cover does not depend on the language: a title of another catalogue has one as well.
-        if (await GetApi($"title_detailV3?title_id={mangaInfo.Identifier}&clang={CurrentLanguage().Name}", ct) is not
+        if (await GetApi($"title_detailV3?title_id={mangaInfo.Identifier}&clang={AnyContentLanguage}", ct) is not
             { Success.TitleDetailView: { } detail })
             return null;
 
@@ -170,15 +172,16 @@ public sealed class MangaPlus : IDownloadExtension
 
     #region Chapters
 
-    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct)
+    public async Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct)
     {
-        MangaPlusLanguage language = CurrentLanguage();
-        if (await GetApi($"title_detailV3?title_id={mangaInfo.Identifier}&clang={language.Name}", ct) is not
+        bool published = TryGetLanguage(language, out MangaPlusLanguage catalogue);
+        // Asked even for a language MANGA Plus does not publish, so that an unknown title is still a failure.
+        if (await GetApi($"title_detailV3?title_id={mangaInfo.Identifier}&clang={(published ? catalogue.Name : AnyContentLanguage)}", ct) is not
             { Success.TitleDetailView: { } detail })
             return null;
 
-        // The title exists, but in another language's catalogue.
-        if (detail.Title.Language != language.Code)
+        // The title exists, but not in this language.
+        if (!published || detail.Title.Language != catalogue.Code)
             return [];
 
         return ParseChapters(detail);
@@ -211,10 +214,9 @@ public sealed class MangaPlus : IDownloadExtension
 
     public async Task<List<ChapterImage>?> FetchChapterImages(ChapterInfo chapterInfo, CancellationToken ct)
     {
-        MangaPlusLanguage language = CurrentLanguage();
         // split=no keeps double-page spreads in one piece, which is what you want in an archive (readers can split).
         if (await GetApi(
-                $"manga_viewer_v3?chapter_id={chapterInfo.Identifier}&split=no&img_quality=super_high&clang={language.Name}",
+                $"manga_viewer_v3?chapter_id={chapterInfo.Identifier}&split=no&img_quality=super_high&clang={AnyContentLanguage}",
                 ct) is not { Success.MangaViewer: { } viewer })
             return null;
 
@@ -266,9 +268,6 @@ public sealed class MangaPlus : IDownloadExtension
     #endregion
 
     #region Api
-
-    private static MangaPlusLanguage CurrentLanguage() =>
-        TryGetLanguage(Settings.DownloadLanguage, out MangaPlusLanguage language) ? language : Languages["en"];
 
     /// <returns>The parsed response when it carries a success payload, otherwise null.</returns>
     private static async Task<MangaPlusResponse?> GetApi(string pathAndQuery, CancellationToken ct)

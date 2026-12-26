@@ -40,9 +40,10 @@ public interface IDownloadExtension : IExtension
     /// Returns the chapters of a Manga.
     /// </summary>
     /// <param name="mangaInfo"></param>
+    /// <param name="language">The language of the chapters. A site that only has one language ignores it.</param>
     /// <param name="ct">Cancellation-token for the operation.</param>
     /// <returns>A Task representing the operation. null indicates a failure.</returns>
-    public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct);
+    public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct);
 
     /// <summary>
     /// Returns the images of a chapter.

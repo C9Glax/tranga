@@ -12,6 +12,9 @@ namespace Services.Manga.Tests.Features.Settings;
 [Collection(nameof(Common.Settings.Settings))]
 public class PatchBehaviorSettingsEndpointTests : TrangaTest
 {
+    private Task<Results<Ok, Conflict<string>>> Patch(MangaContext context, PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest request) =>
+        PatchBehaviorSettingsEndpoint.Handle(context, new RecordingEventPublisher().Publisher, request, ct);
+
     [Fact]
     public async Task PatchBehaviorSettings_PersistsAndAppliesValue()
     {
@@ -21,15 +24,13 @@ public class PatchBehaviorSettingsEndpointTests : TrangaTest
         {
             await using MangaContext context = MangaContextFactory.Create();
 
-            Results<Ok, Conflict<string>> result = await PatchBehaviorSettingsEndpoint.Handle(
-                context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(AllowNsfw: true), ct);
+            Results<Ok, Conflict<string>> result = await Patch(context, new(AllowNsfw: true));
 
             Assert.IsType<Ok>(result.Result);
             Assert.True(Common.Settings.Settings.AllowNSFW);
             Assert.Equal("True", (await context.Settings.SingleAsync(s => s.Key == DbSetting.AllowNsfwKey, ct)).Value);
 
-            result = await PatchBehaviorSettingsEndpoint.Handle(
-                context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(AllowNsfw: false), ct);
+            result = await Patch(context, new(AllowNsfw: false));
 
             Assert.IsType<Ok>(result.Result);
             Assert.False(Common.Settings.Settings.AllowNSFW);
@@ -47,12 +48,47 @@ public class PatchBehaviorSettingsEndpointTests : TrangaTest
         await using MangaContext context = MangaContextFactory.Create();
         bool original = Common.Settings.Settings.AllowNSFW;
 
-        Results<Ok, Conflict<string>> result = await PatchBehaviorSettingsEndpoint.Handle(
-            context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(AllowNsfw: null), ct);
+        Results<Ok, Conflict<string>> result = await Patch(context, new());
 
         Assert.IsType<Ok>(result.Result);
         Assert.Equal(original, Common.Settings.Settings.AllowNSFW);
         Assert.Empty(await context.Settings.ToListAsync(ct));
+    }
+
+    [Fact]
+    public async Task PatchBehaviorSettings_DownloadLanguage_RefetchesMangaWithoutTheirOwnLanguage()
+    {
+        await using MangaContext context = MangaContextFactory.Create();
+        (DbManga following, _, _) = await TestDataBuilder.SeedMangaWithChosenMetadata(context, ct: ct);
+        (DbManga overridden, _, _) = await TestDataBuilder.SeedMangaWithChosenMetadata(context, ct: ct);
+        overridden.DownloadLanguage = "fr";
+        foreach (DbManga manga in new[] { following, overridden })
+        {
+            await TestDataBuilder.SeedMangaDownloadLink(context, manga, ct: ct);
+            await TestDataBuilder.SeedChapter(context, manga, ct: ct);
+        }
+        RecordingEventPublisher events = new();
+
+        await PatchBehaviorSettingsEndpoint.Handle(context, events.Publisher, new(DownloadLanguage: "de"), ct);
+
+        Assert.Equal("de", (await context.Settings.SingleAsync(s => s.Key == DbSetting.DownloadLanguageKey, ct)).Value);
+        Assert.Equal(overridden.MangaId, (await context.Chapters.SingleAsync(ct)).MangaId);
+        Assert.Single(events.Published);
+    }
+
+    [Fact]
+    public async Task PatchBehaviorSettings_UnchangedDownloadLanguage_KeepsChapters()
+    {
+        await using MangaContext context = MangaContextFactory.Create();
+        (DbManga manga, _, _) = await TestDataBuilder.SeedMangaWithChosenMetadata(context, ct: ct);
+        await TestDataBuilder.SeedMangaDownloadLink(context, manga, ct: ct);
+        await TestDataBuilder.SeedChapter(context, manga, ct: ct);
+        RecordingEventPublisher events = new();
+
+        await PatchBehaviorSettingsEndpoint.Handle(context, events.Publisher, new(DownloadLanguage: "en"), ct);
+
+        Assert.Single(await context.Chapters.ToListAsync(ct));
+        Assert.Empty(events.Published);
     }
 
     [Fact]
@@ -62,8 +98,7 @@ public class PatchBehaviorSettingsEndpointTests : TrangaTest
         await using MangaContext context = MangaContextFactory.Create();
         bool original = Common.Settings.Settings.AllowNSFW;
 
-        Results<Ok, Conflict<string>> result = await PatchBehaviorSettingsEndpoint.Handle(
-            context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(AllowNsfw: !original), ct);
+        Results<Ok, Conflict<string>> result = await Patch(context, new(AllowNsfw: !original, DownloadLanguage: "de"));
 
         Assert.IsType<Conflict<string>>(result.Result);
         Assert.Equal(original, Common.Settings.Settings.AllowNSFW);
@@ -81,8 +116,7 @@ public class PatchBehaviorSettingsEndpointTests : TrangaTest
 
             foreach (string scheme in new[] { "%C - %T", "?V(%V.)%C" })
             {
-                Results<Ok, Conflict<string>> result = await PatchBehaviorSettingsEndpoint.Handle(
-                    context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(ChapterNamingScheme: scheme), ct);
+                Results<Ok, Conflict<string>> result = await Patch(context, new(ChapterNamingScheme: scheme));
 
                 Assert.IsType<Ok>(result.Result);
                 Assert.Equal(scheme, Common.Settings.Settings.ChapterNamingScheme);
@@ -103,8 +137,7 @@ public class PatchBehaviorSettingsEndpointTests : TrangaTest
         string original = Common.Settings.Settings.ChapterNamingScheme;
         bool originalAllowNsfw = Common.Settings.Settings.AllowNSFW;
 
-        Results<Ok, Conflict<string>> result = await PatchBehaviorSettingsEndpoint.Handle(
-            context, new PatchBehaviorSettingsEndpoint.PatchBehaviorSettingsRequest(AllowNsfw: !originalAllowNsfw, ChapterNamingScheme: "%C"), ct);
+        Results<Ok, Conflict<string>> result = await Patch(context, new(AllowNsfw: !originalAllowNsfw, ChapterNamingScheme: "%C"));
 
         Assert.IsType<Conflict<string>>(result.Result);
         Assert.Equal(original, Common.Settings.Settings.ChapterNamingScheme);

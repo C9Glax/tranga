@@ -139,6 +139,20 @@ public class PostMangaDownloadLinkEndpointTests : TrangaTest, IDisposable
     }
 
     [Fact]
+    public async Task PostMangaDownloadLink_AsksForChaptersInTheMangasLanguage()
+    {
+        await using MangaContext context = MangaContextFactory.Create();
+        FakeDownloadExtension extension = await RegisterExtension(new FakeDownloadExtension());
+        (DbManga manga, _) = await SeedManga(context, withCover: false);
+        manga.DownloadLanguage = "fr";
+        await context.SaveChangesAsync(ct);
+
+        await Add(context, manga, extension);
+
+        Assert.Equal("fr", extension.RequestedLanguage?.Name);
+    }
+
+    [Fact]
     public async Task PostMangaDownloadLink_NewLink_GetsTheCoverOfTheExtension()
     {
         await using MangaContext context = MangaContextFactory.Create();

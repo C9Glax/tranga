@@ -109,7 +109,7 @@ public sealed class MangaUnoFixtureTests : Common.Tests.TrangaTest, IDisposable
     [Fact]
     public async Task ChaptersGetTheSeriesSlugInTheirLinkAlthoughItIsNotPartOfAChapter()
     {
-        List<ChapterInfo>? chapters = await _extension.GetChapters(OnePiece, ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(OnePiece, "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["1193", "1182", "1080.1", "0"], chapters.Select(c => c.Number)); // "1193.0000", "1080.1000", ...

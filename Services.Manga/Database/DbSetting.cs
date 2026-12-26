@@ -11,6 +11,9 @@ public sealed record DbSetting
     /// <summary>Well-known key for <see cref="Common.Settings.Settings.ChapterNamingScheme"/>.</summary>
     public const string ChapterNamingSchemeKey = "ChapterNamingScheme";
 
+    /// <summary>Well-known key for the global download language.</summary>
+    public const string DownloadLanguageKey = "DownloadLanguage";
+
     /// <summary>The unique name of the setting.</summary>
     public required string Key { get; init; }
 
