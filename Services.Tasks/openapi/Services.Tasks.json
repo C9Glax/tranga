@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Services.Tasks | v1",
     "version": "1.0.0"
@@ -529,7 +529,8 @@
             "task": "#/components/schemas/TaskTask",
             "mangaTask": "#/components/schemas/TaskMangaTask",
             "chapterTask": "#/components/schemas/TaskChapterTask"
-          }
+          },
+          "defaultMapping": "#/components/schemas/Task"
         }
       },
       "TaskChapterTask": {
@@ -543,6 +544,7 @@
           "lastRun",
           "status"
         ],
+        "type": "object",
         "properties": {
           "kind": {
             "enum": [
@@ -619,6 +621,7 @@
           "lastRun",
           "status"
         ],
+        "type": "object",
         "properties": {
           "kind": {
             "enum": [
@@ -681,6 +684,7 @@
           "lastRun",
           "status"
         ],
+        "type": "object",
         "properties": {
           "kind": {
             "enum": [
@@ -778,10 +782,10 @@
   },
   "tags": [
     {
-      "name": "Tasks"
+      "name": "GitInfo"
     },
     {
-      "name": "GitInfo"
+      "name": "Tasks"
     }
   ]
 }

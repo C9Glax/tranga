@@ -1,15 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="FlareSolverrSharp" Version="4.0.0" />
+      <PackageReference Include="FlareSolverrSharp" Version="5.0.4" />
       <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
-      <PackageReference Include="System.Threading.RateLimiting" Version="10.0.16" />
+      <PackageReference Include="System.Threading.RateLimiting" Version="11.0.1" />
     </ItemGroup>
 
 </Project>

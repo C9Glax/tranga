@@ -2,23 +2,19 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
-      <Reference Include="Microsoft.OpenApi">
-        <HintPath>..\..\..\.nuget\packages\microsoft.openapi\2.0.0\lib\net8.0\Microsoft.OpenApi.dll</HintPath>
-      </Reference>
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="JsonSubTypes" Version="2.2.0" />
+      <PackageReference Include="JsonSubTypes" Version="3.0.0" />
       <PackageReference Include="NSwag.CodeGeneration.CSharp" Version="14.8.0" />
       <PackageReference Include="NSwag.Core" Version="14.8.0" />
       <PackageReference Include="NSwag.Core.Yaml" Version="14.8.0" />
       <PackageReference Include="Polly" Version="8.9.1" />
+      <!-- Pinned: NSwag.Core.Yaml pulls in 16.3.0, which has a known vulnerability (GHSA-r5w3-c3gf-w53h) -->
+      <PackageReference Include="YamlDotNet" Version="18.1.2" />
     </ItemGroup>
 
     <ItemGroup>

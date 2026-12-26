@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Big picture
 
-Tranga is a .NET 10, multi-service manga downloader with a Nuxt frontend, a YARP gateway, Postgres, and RabbitMQ.
+Tranga is a .NET 11, multi-service manga downloader with a Nuxt frontend, a YARP gateway, Postgres, and RabbitMQ.
 
 - `Tranga.AppHost/AppHost.cs` is the orchestration hub: it wires the Aspire stack, mirrors the Docker Compose topology, and publishes the production-like service graph (services, Postgres, RabbitMQ, YARP gateway, frontend).
 - `docker-compose.yaml` is a symlink into `Tranga.AppHost/aspire-output/docker-compose.yaml`, generated from `AppHost.cs` — don't hand-edit it; regenerate via Aspire publish and keep hostnames/ports/bind mounts aligned with `AppHost.cs` instead.

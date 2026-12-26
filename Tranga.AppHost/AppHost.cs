@@ -1,13 +1,12 @@
-// Run the full stack locally (needs the .NET 10 SDK):
+// Run the full stack locally (needs the .NET 11 SDK):
 //   dotnet run --project Tranga.AppHost/Tranga.AppHost.csproj
 //
-// aspire-output/docker-compose.yaml and .env are generated from this file, don't edit the compose file by hand:
-//   dotnet run --project Tranga.AppHost/Tranga.AppHost.csproj --no-launch-profile -- --operation publish --step publish --output-path aspire-output
-// - Set DOTNET_ENVIRONMENT=Production; with the launch profile `development` ends up in the compose file.
-// - The relative output path is relative to this project. Service images are not built (CI publishes them), so no
-//   ImageSharp license is needed. New parameters are added to .env with an empty value.
-// - Don't use `--publisher docker-compose`: with Aspire 13 it fails with "Sequence contains more than one matching
-//   element", exits with 0 and changes nothing. Check `git diff Tranga.AppHost/aspire-output` after publishing.
+// aspire-output/docker-compose.yaml and .env are generated from this file, don't edit the compose file by hand. With the
+// Aspire CLI (https://aspire.dev), from the repository root:
+//   aspire publish --apphost Tranga.AppHost/Tranga.AppHost.csproj -o Tranga.AppHost/aspire-output
+// - Service images are not built (CI publishes them), so no ImageSharp license is needed. New parameters are added to
+//   .env with an empty value.
+// - Check `git diff Tranga.AppHost/aspire-output` after publishing.
 
 using Aspire.Hosting.Docker.Resources.ComposeNodes;
 using Aspire.Hosting.Docker.Resources.ServiceNodes;
@@ -68,13 +67,14 @@ IResourceBuilder<PostgresServerResource> postgres = builder
     });
 IResourceBuilder<PostgresDatabaseResource> db = postgres.AddDatabase(EnvVars.DBName);
 
-IResourceBuilder<ParameterResource> allowNsfw = builder.AddParameter("AllowNSFW");
-IResourceBuilder<ParameterResource> allowPrivateSourceHosts = builder.AddParameter("AllowPrivateSourceHosts");
-IResourceBuilder<ParameterResource> chapterNamingScheme = builder.AddParameter("ChapterNamingScheme");
-IResourceBuilder<ParameterResource> flaresolverrUrl = builder.AddParameter("FlaresolverrUrl");
-IResourceBuilder<ParameterResource> malClientId = builder.AddParameter("MalClientId", secret: true);
-IResourceBuilder<ParameterResource> useAuth = builder.AddParameter("UseAuth");
-IResourceBuilder<ParameterResource> authSigningKey = builder.AddParameter("AuthSigningKey", secret: true);
+// These may be left empty. Aspire rejects an empty value unless the parameter is optional, which fails the services.
+IResourceBuilder<ParameterResource> allowNsfw = builder.AddParameter("AllowNSFW").AsOptional();
+IResourceBuilder<ParameterResource> allowPrivateSourceHosts = builder.AddParameter("AllowPrivateSourceHosts").AsOptional();
+IResourceBuilder<ParameterResource> chapterNamingScheme = builder.AddParameter("ChapterNamingScheme").AsOptional();
+IResourceBuilder<ParameterResource> flaresolverrUrl = builder.AddParameter("FlaresolverrUrl").AsOptional();
+IResourceBuilder<ParameterResource> malClientId = builder.AddParameter("MalClientId", secret: true).AsOptional();
+IResourceBuilder<ParameterResource> useAuth = builder.AddParameter("UseAuth").AsOptional();
+IResourceBuilder<ParameterResource> authSigningKey = builder.AddParameter("AuthSigningKey", secret: true).AsOptional();
 
 // SixLabors.ImageSharp (pulled in transitively via Common) only warns about a missing license in Debug builds;
 // `aspire publish` builds every project in Release, where the same check is a hard build failure. The plain
