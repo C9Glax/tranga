@@ -36,8 +36,10 @@ export default defineNuxtConfig({
 
     eslint: { config: { stylistic: { semi: true, arrowParens: true, braceStyle: '1tbs', indent: 4, commaDangle: 'always-multiline' } } },
 
-    // Translations live in i18n/locales/<code>.json and are managed through Weblate (see TRANSLATING.md): only en.json is
-    // edited by hand. A new language needs its file plus an entry in `locales` below.
+    // Translations live in i18n/locales/<code>.json and are managed through Weblate: only en.json is edited by hand (rules
+    // in i18n/i18n.config.ts). Weblate adds a new language's file (BCP 47 code, e.g. pt-BR) in a pull request; add it to
+    // `locales` below once a reasonable part is translated, since it then shows in the language picker. `name` is the
+    // language written in itself, `language` sets <html lang> and date formats. Nuxt UI picks its own translations by code.
     i18n: {
         strategy: 'no_prefix',
         defaultLocale: 'en',
