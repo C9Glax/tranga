@@ -136,6 +136,23 @@ public sealed class SelectorDownloadExtensionTests : Common.Tests.TrangaTest, ID
         _site.Map("/search?q=x", new FixtureSite.Response("", Status: System.Net.HttpStatusCode.InternalServerError));
 
         Assert.Null(await Extension().SearchDownload(new SearchQuery { Title = "x", Language = "en" }, ct));
+        Assert.Equal(3, _site.Requests.Count);
+    }
+
+    [Fact]
+    public async Task PageIsRequestedAgainAfterTheSiteTurnsItDown()
+    {
+        _site.Html("/search?q=x", "<html></html>").FailOnce("/search?q=x", System.Net.HttpStatusCode.Forbidden);
+
+        Assert.NotNull(await Extension().SearchDownload(new SearchQuery { Title = "x", Language = "en" }, ct));
+        Assert.Equal(2, _site.Requests.Count);
+    }
+
+    [Fact]
+    public async Task MissingPageIsNotRequestedAgain()
+    {
+        Assert.Null(await Extension().SearchDownload(new SearchQuery { Title = "x", Language = "en" }, ct));
+        Assert.Single(_site.Requests);
     }
 
     #endregion

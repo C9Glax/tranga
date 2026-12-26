@@ -2,6 +2,7 @@ using Common.Datatypes;
 using Common.Helpers;
 using Extensions.Custom;
 using Extensions.Data;
+using Extensions.Tests.Helpers;
 
 namespace Extensions.Tests.Custom;
 
@@ -17,6 +18,8 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
     private readonly SelectorDownloadExtension _extension = new(
         SelectorDownloaderJson.MangaTownExample() with { Id = Guid.NewGuid() },
         new SelectorDownloaderOptions(AllowPrivateHosts: false, FlareSolverrUrl: null));
+
+    public MangaTownCustomSourceTests() => ExtensionLog.Logger = new TestOutputLogger();
 
     public void Dispose() => _extension.Dispose();
 
