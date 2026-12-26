@@ -643,7 +643,7 @@ export const zServicesNotificationsGitInfoResponse = z.object({
 
 export type ServicesNotificationsGitInfoResponseZodType = z.infer<typeof zServicesNotificationsGitInfoResponse>;
 
-export const zServicesNotificationsNotificationExtensionType = z.enum(['Apprise', 'Discord', 'Gotify', 'NtfySh', 'Telegram']);
+export const zServicesNotificationsNotificationExtensionType = z.enum(['Apprise']);
 
 export type ServicesNotificationsNotificationExtensionTypeZodType = z.infer<typeof zServicesNotificationsNotificationExtensionType>;
 
@@ -655,63 +655,9 @@ export const zServicesNotificationsNotificationExtension = z.object({
 
 export type ServicesNotificationsNotificationExtensionZodType = z.infer<typeof zServicesNotificationsNotificationExtension>;
 
-export const zServicesNotificationsPutExtensionRequest = z.object({ name: z.optional(z.string()) });
+export const zServicesNotificationsPutExtensionRequest = z.object({ name: z.string(), serviceUrl: z.string() });
 
 export type ServicesNotificationsPutExtensionRequestZodType = z.infer<typeof zServicesNotificationsPutExtensionRequest>;
-
-export const zServicesNotificationsPutExtensionRequestAppriseServiceUrl = z.object({ serviceUrl: z.string(), name: z.string() });
-
-export type ServicesNotificationsPutExtensionRequestAppriseServiceUrlZodType = z.infer<
-    typeof zServicesNotificationsPutExtensionRequestAppriseServiceUrl
->;
-
-export const zServicesNotificationsPutExtensionRequestDiscord = z.object({
-    webhookId: z.string(),
-    webhookToken: z.string(),
-    name: z.string(),
-});
-
-export type ServicesNotificationsPutExtensionRequestDiscordZodType = z.infer<typeof zServicesNotificationsPutExtensionRequestDiscord>;
-
-export const zServicesNotificationsPutExtensionRequestGotify = z.object({
-    host: z.string(),
-    port: z.union([
-        z
-            .int()
-            .check(
-                z.minimum(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }),
-                z.maximum(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-            ),
-        z.string().check(z.regex(/^-?(?:0|[1-9]\d*)$/)),
-    ]),
-    appToken: z.string(),
-    name: z.string(),
-});
-
-export type ServicesNotificationsPutExtensionRequestGotifyZodType = z.infer<typeof zServicesNotificationsPutExtensionRequestGotify>;
-
-export const zServicesNotificationsPutExtensionRequestNtfySh = z.object({
-    host: z.string(),
-    port: z.union([
-        z
-            .int()
-            .check(
-                z.minimum(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }),
-                z.maximum(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-            ),
-        z.string().check(z.regex(/^-?(?:0|[1-9]\d*)$/)),
-    ]),
-    topic: z.string(),
-    user: z.nullish(z.string()),
-    password: z.nullish(z.string()),
-    name: z.string(),
-});
-
-export type ServicesNotificationsPutExtensionRequestNtfyShZodType = z.infer<typeof zServicesNotificationsPutExtensionRequestNtfySh>;
-
-export const zServicesNotificationsPutExtensionRequestTelegram = z.object({ token: z.string(), chatId: z.string(), name: z.string() });
-
-export type ServicesNotificationsPutExtensionRequestTelegramZodType = z.infer<typeof zServicesNotificationsPutExtensionRequestTelegram>;
 
 export const zServicesLibrariesAddKavitaLibraryRequest = z.object({
     name: z.string(),

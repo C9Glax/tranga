@@ -1,7 +1,6 @@
 using Common.Services;
 using Services.Notifications.Features.Dependencies;
 using Services.Notifications.Features.Extensions;
-using Services.Notifications.Features.Extensions.PutExtensions;
 
 namespace Services.Notifications.Features;
 
@@ -29,7 +28,7 @@ public sealed class Endpoints : EndpointsBuilder
 internal static class EndpointHelpers
 {
     /// <summary>
-    /// Maps the CRUD endpoints for notification extensions: listing, generic/channel-specific creation (Apprise, Discord, Gotify, Ntfy.sh, Telegram), and deletion.
+    /// Maps the endpoints for notification extensions: listing, creation from an Apprise URL, the services Apprise supports, and deletion.
     /// </summary>
     /// <param name="builder">The route group to map the endpoints onto.</param>
     internal static void MapExtensionsEndpoints(this RouteGroupBuilder builder)
@@ -39,25 +38,10 @@ internal static class EndpointHelpers
 
         builder.MapPut(string.Empty, PutExtensionEndpoint.Handle)
             .WithSummary("Add a notification extension.");
-        
-        builder.MapPut("/apprise", PutExtensionAppriseEndpoint.Handle)
-            .WithSummary("Add an Apprise notification extension.");
 
         builder.MapGet("/apprise/services", GetAppriseServicesEndpoint.Handle)
             .WithSummary("Get the services supported by Apprise.");
-        
-        builder.MapPut("/discord", PutExtensionDiscordEndpoint.Handle)
-            .WithSummary("Add a Discord notification extension.");
-        
-        builder.MapPut("/gotify", PutExtensionGotifyEndpoint.Handle)
-            .WithSummary("Add a Gotify notification extension.");
-        
-        builder.MapPut("/ntfysh", PutExtensionNtfyShEndpoint.Handle)
-            .WithSummary("Add a NtfySh notification extension.");
-        
-        builder.MapPut("/telegram", PutExtensionTelegramEndpoint.Handle)
-            .WithSummary("Add a Telegram notification extension.");
-        
+
         builder.MapDelete("{extensionId}", DeleteExtensionEndpoint.Handle)
             .WithSummary("Remove a notification extension.");
     }

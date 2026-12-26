@@ -35,6 +35,9 @@ export default defineNuxtConfig({
 
     css: ['~/assets/css/main.css'],
 
+    // Registers UContentToc, which Nuxt UI otherwise only does if @nuxt/content is installed.
+    ui: { content: true },
+
     runtimeConfig: {
         // Populated at runtime from NUXT_SCALAR_DOCS_URL (see Tranga.AppHost/AppHost.cs and
         // https://nuxt.com/docs/4.x/directory-structure/env) - the empty string is just the config-time default.

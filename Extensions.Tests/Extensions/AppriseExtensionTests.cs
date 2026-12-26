@@ -74,20 +74,4 @@ public sealed class AppriseExtensionTests : TrangaTest
 
         await Assert.ThrowsAsync<HttpRequestException>(() => extension.SendNotification(new Notification("Title"), ct));
     }
-
-    [Fact]
-    public void CreateServiceUrl_UsesAppriseSyntax()
-    {
-        Assert.Equal("tgram://123:abc/-100", Telegram.CreateServiceUrl("123:abc", "-100"));
-        Assert.Equal("discord://id/token?botname=Tranga", Discord.CreateServiceUrl("id", "token"));
-        Assert.Equal("gotifys://host:443/token", Gotify.CreateServiceUrl(true, "host", 443, "token"));
-        Assert.Equal("ntfy://host:80/topic", NtfySh.CreateServiceUrl(false, "host", 80, "topic"));
-    }
-
-    [Fact]
-    public void CreateServiceUrl_Ntfy_EncodesCredentials()
-    {
-        Assert.Equal("ntfys://us%40er:p%3Aa%2Fss%23@host:443/topic",
-            NtfySh.CreateServiceUrl(true, "host", 443, "topic", "us@er", "p:a/ss#"));
-    }
 }
