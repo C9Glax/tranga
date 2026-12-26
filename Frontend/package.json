@@ -15,27 +15,27 @@
         "screenshots": "playwright test --update-snapshots=changed"
     },
     "dependencies": {
-        "@iconify-json/lucide": "^1.2.98",
-        "@iconify-json/simple-icons": "^1.2.74",
-        "@nuxt/ui": "4.12.2",
-        "@nuxtjs/i18n": "^10.6.0",
-        "nuxt": "~4.4.8",
+        "@iconify-json/lucide": "^1.2.169",
+        "@iconify-json/simple-icons": "^1.2.107",
+        "@nuxt/ui": "4.13.3",
+        "@nuxtjs/i18n": "^10.8.0",
+        "nuxt": "~4.7.1",
         "openapi-typescript": "^7.13.0",
-        "tailwindcss": "^4.2.1",
-        "zod": "^4.3.6"
+        "tailwindcss": "^4.3.5",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@hey-api/openapi-ts": "0.94.5",
+        "@hey-api/openapi-ts": "0.98.2",
         "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
-        "@nuxt/eslint": "^1.15.2",
+        "@nuxt/eslint": "^1.17.0",
         "@playwright/test": "^1.66.1",
         "@vue/eslint-config-prettier": "^10.2.0",
-        "eslint": "^10.0.3",
+        "eslint": "^10.17.0",
         "git-describe": "^4.1.1",
         "h3": "^1.15.11",
-        "prettier": "^3.8.1",
+        "prettier": "^3.10.3",
         "typescript": "^5.9.3",
-        "vue-tsc": "~3.2"
+        "vue-tsc": "~3.4.5"
     },
     "packageManager": "pnpm@10.32.1"
 }

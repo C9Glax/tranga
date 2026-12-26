@@ -1992,6 +1992,10 @@ export type PostLibrariesKomgaTestConnectionErrors = {
      * Bad Request
      */
     400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
 };
 
 export type PostLibrariesKomgaTestConnectionError = PostLibrariesKomgaTestConnectionErrors[keyof PostLibrariesKomgaTestConnectionErrors];
@@ -2033,6 +2037,13 @@ export type PostLibrariesKavitaTestConnectionData = {
     path?: never;
     query?: never;
     url: '/libraries/kavita/test-connection';
+};
+
+export type PostLibrariesKavitaTestConnectionErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
 };
 
 export type PostLibrariesKavitaTestConnectionResponses = {
@@ -2180,6 +2191,13 @@ export type PostAuthSetupResponses = {
 export type PostAuthSetupResponse = PostAuthSetupResponses[keyof PostAuthSetupResponses];
 
 export type PostAuthLoginData = { body: ServicesAuthSetupRequest; path?: never; query?: never; url: '/auth/login' };
+
+export type PostAuthLoginErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+};
 
 export type PostAuthLoginResponses = {
     /**
