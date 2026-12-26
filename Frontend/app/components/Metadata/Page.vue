@@ -1,5 +1,5 @@
 <template>
-    <TrangaPage>
+    <TrangaPage :manga-id="mangaId">
         <UPageCTA v-bind="$props" :links="links" orientation="horizontal" :ui="{ container: 'py-6 sm:py-8 lg:py-8' }" class="w-full h-max">
             <template #title>
                 <div class="flex flex-row gap-2 items-baseline">
@@ -76,6 +76,7 @@ import { releaseStatusBadgeColor } from '~/utils/releaseStatusBadgeColor';
 
 export interface MangaPageProps extends PageCTAProps {
     metadata?: ServicesMangaMetadata;
+    mangaId?: string;
     actions?: (metadata?: ServicesMangaMetadata) => ButtonProps[] | undefined;
 }
 

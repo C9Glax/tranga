@@ -1,5 +1,5 @@
 <template>
-    <TrangaPage :navigation="navigation">
+    <TrangaPage>
         <UPageSection :ui="{ container: 'sm:py-0 lg:py-0 gap-8 sm:gap-8' }" :title="$t('downloadLinks.searchResult')">
             <div class="flex flex-row gap-2">
                 <UInput
@@ -39,7 +39,6 @@
 import type { PostMangasByMangaIdDownloadLinksResponse, PostMangasSearchByMangaIdDownloadLinksResponse } from '~/api/tranga';
 import useDownloadExtensions from '~/composables/DownloadExtension';
 import { FetchError } from 'ofetch';
-import type { TrangaPageTitleProps } from '~/components/Tranga/Page.vue';
 
 const mangaId = useRoute().params.mangaId as string;
 const { t } = useI18n();
@@ -88,17 +87,4 @@ const addLink = async () => {
     searchTerm.value = '';
     addExtensionId.value = undefined;
 };
-
-const navigation = computed((): TrangaPageTitleProps => {
-    return {
-        title: { label: t('manga.nav.manga'), type: 'label' },
-        items: [
-            { label: t('manga.nav.manga'), to: `/manga/${mangaId}`, icon: 'i-lucide-book' },
-            { label: t('manga.nav.metadataEntries'), to: `/manga/${mangaId}/metadataEntries`, icon: 'i-lucide-list' },
-            { label: t('manga.nav.tasks'), to: `/tasks?manga=${mangaId}`, icon: 'i-lucide-biceps-flexed' },
-            { label: t('manga.nav.downloadTasks'), to: `/manga/${mangaId}/downloads`, icon: 'i-lucide-cloud-download' },
-            { label: t('common.chapters'), to: `/manga/${mangaId}/chapters`, icon: 'i-lucide-list-checks' },
-        ],
-    };
-});
 </script>

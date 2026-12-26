@@ -184,8 +184,7 @@
             "metadataEntries": "Metadata-Entries",
             "tasks": "Manga Tasks",
             "downloads": "Manga Downloads",
-            "actions": "Actions",
-            "downloadTasks": "Manga Download Tasks"
+            "actions": "Actions"
         },
         "empty": {
             "title": "Nothing here!",

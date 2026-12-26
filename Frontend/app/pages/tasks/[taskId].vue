@@ -1,5 +1,5 @@
 <template>
-    <TrangaPage rimless>
+    <TrangaPage :manga-id="task && 'manga' in task ? task.manga.mangaId : undefined" rimless>
         <UPageSection :ui="{ container: 'px-0 max-w-none sm:py-0 lg:py-0 gap-4 sm:gap-4 mb-4 px-0 sm:px-0 lg:px-0\' ' }">
             <div class="flex flex-wrap gap-3 items-center">
                 <template v-if="task">
