@@ -17,7 +17,7 @@ namespace Services.Notifications.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -44,7 +44,7 @@ namespace Services.Notifications.Database.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Services.Notifications.Database.DbNapriseExtension", b =>
+            modelBuilder.Entity("Services.Notifications.Database.DbAppriseExtension", b =>
                 {
                     b.HasBaseType("Services.Notifications.Database.DbNotificationExtension");
 

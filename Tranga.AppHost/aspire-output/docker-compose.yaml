@@ -140,6 +140,17 @@ services:
     networks:
       - "tranga"
     restart: "on-failure:3"
+  apprise:
+    image: "caronc/apprise:2.4.0"
+    environment:
+      APPRISE_STATEFUL_MODE: "disabled"
+      APPRISE_ADMIN: "no"
+      APPRISE_WORKER_COUNT: "1"
+    expose:
+      - "8000"
+    networks:
+      - "tranga"
+    restart: "on-failure:3"
   services-notifications:
     image: "ghcr.io/c9glax/tranga-services_notifications:external-connectors"
     environment:
@@ -171,6 +182,7 @@ services:
       RABBITMQ_PASSWORD: "tranga"
       UseAuth: "${USEAUTH}"
       AUTH_SIGNING_KEY: "${AUTHSIGNINGKEY}"
+      APPRISE_URL: "${APPRISE_URL:-http://apprise:8000}"
     expose:
       - "8080"
     depends_on:
@@ -178,6 +190,8 @@ services:
         condition: "service_healthy"
       messaging:
         condition: "service_healthy"
+      apprise:
+        condition: "service_started"
     networks:
       - "tranga"
     restart: "on-failure:3"

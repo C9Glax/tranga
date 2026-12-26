@@ -63,6 +63,7 @@ export async function mockApi(context: BrowserContext, origin: string) {
             api.createdSources.push(source);
             return source;
         },
+        'GET /notifications/extensions': () => [],
         'GET /libraries': () => [],
         'GET /libraries/mappings/{id}': () => [],
         'GET /tasks': () => tasks,

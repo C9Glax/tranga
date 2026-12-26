@@ -1,6 +1,6 @@
-namespace Extensions.Extensions.NaprisExtensions;
+namespace Extensions.Extensions.AppriseExtensions;
 
-public sealed class Gotify(string serviceUrl) : NapriseExtension(serviceUrl)
+public sealed class Gotify(string serviceUrl) : AppriseExtension(serviceUrl)
 {
     public Gotify(bool https, string host, int port, string apptoken) : this(CreateServiceUrl(https, host, port, apptoken))
     {

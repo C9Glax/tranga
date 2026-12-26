@@ -64,17 +64,17 @@
         }
       }
     },
-    "/notifications/extensions/naprise": {
+    "/notifications/extensions/apprise": {
       "put": {
         "tags": [
           "Notifications"
         ],
-        "summary": "Add a Naprise notification extension.",
+        "summary": "Add an Apprise notification extension.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestNapriseServiceUrl"
+                "$ref": "#/components/schemas/PutExtensionRequestAppriseServiceUrl"
               }
             }
           },
@@ -340,7 +340,7 @@
       },
       "NotificationExtensionType": {
         "enum": [
-          "Naprise",
+          "Apprise",
           "Discord",
           "Gotify",
           "NtfySh",
@@ -350,6 +350,21 @@
       "PutExtensionRequest": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PutExtensionRequestAppriseServiceUrl": {
+        "required": [
+          "serviceUrl",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "serviceUrl": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           }
@@ -395,21 +410,6 @@
             "format": "int32"
           },
           "appToken": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestNapriseServiceUrl": {
-        "required": [
-          "serviceUrl",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "serviceUrl": {
             "type": "string"
           },
           "name": {

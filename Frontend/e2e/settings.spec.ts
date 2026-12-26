@@ -7,6 +7,18 @@ test('shows the appearance settings', async ({ page }) => {
     await screenshot(page, 'settings-appearance');
 });
 
+test('reports a notification extension that cannot be added', async ({ page }) => {
+    // the server answers 400 when the test notification cannot be delivered
+    await page.route('**/api/notifications/extensions/apprise', (route) => route.fulfill({ status: 400 }));
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Notifications' }).click();
+    await page.getByRole('button', { name: 'Add extension' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Unreachable');
+    await page.getByLabel('Service Url').fill('ntfy://does-not-exist/topic');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(toasts(page).filter({ hasText: 'Failed adding extension!' })).toBeVisible();
+});
+
 test('adds a custom source from an example', async ({ page, api }) => {
     await visit(page, '/settings/sources');
     await expect(page.getByText('MANGA Plus')).toBeVisible();

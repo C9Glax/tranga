@@ -15,7 +15,7 @@ public interface INotificationExtension
 
 public enum NotificationExtensionType
 {
-    Naprise,
+    Apprise,
     Discord,
     Gotify,
     NtfySh,

@@ -80,14 +80,14 @@ HTTP API contracts for configuring and querying notification extensions.
   - Then the response is 200 OK.
   - And the response body is an empty array `[]`.
 
-### 2.3 PUT /notifications/extensions/naprise creates and validates extension (canonical example)
+### 2.3 PUT /notifications/extensions/apprise creates and validates extension (canonical example)
 - **Purpose:** Verify extension creation with full validation (canonical test for all extension types).
-- **Suggested test name:** `PutNapriseExtension_CreatesExtensionWithValidation`
+- **Suggested test name:** `PutAppriseExtension_CreatesExtensionWithValidation`
 - **Success checks:**
-  - Given a valid Naprise base URL.
-  - When PUT `/api/notifications/extensions/naprise` is called.
+  - Given a valid Apprise URL.
+  - When PUT `/api/notifications/extensions/apprise` is called.
   - Then the response is 200 OK or 201 Created.
-  - And the extension is persisted with type = Naprise.
+  - And the extension is persisted with type = Apprise.
   - And subsequent GET returns the new extension.
   - (For invalid URLs, test rejects 400 Bad Request in separate test.)
 
@@ -285,13 +285,13 @@ End-to-end tests that combine multiple components.
 ## Notes
 
 ### Sending Notifications specific
-- Mock `INotificationExtension` implementations for each type (Naprise, Discord, Gotify, NtfySh, Telegram).
+- Mock `INotificationExtension` implementations for each type (Apprise, Discord, Gotify, NtfySh, Telegram).
 - Use fakes that track call count and capture notification data for assertion.
 - Test concurrent dispatch with variable response times to verify non-blocking behavior.
 
 ### Endpoint specific
 - See `SHARED_TEST_PATTERNS.md` Section 2.3 for extension-type testing patterns.
-- Use one canonical example (Naprise) with full validation.
+- Use one canonical example (Apprise) with full validation.
 - Use smoke tests for other types (only verify type persistence).
 - Use `TestServer` or `WebApplicationFactory<Program>` for integration-style tests.
 - Verify persistence by querying the database after endpoint calls.

@@ -158,16 +158,16 @@ Applied to: All services (Manga, Notifications, Libraries, Tasks, etc.)
 
 ### 2.3 Extension-Specific Tests
 
-When a service supports multiple extension types (e.g., Naprise, Discord, Gotify in Notifications):
-- Test one canonical example (e.g., Naprise) with full validation.
+When a service supports multiple extension types (e.g., Apprise, Discord, Gotify in Notifications):
+- Test one canonical example (e.g., Apprise) with full validation.
 - For others, test creation only (type is correctly stored).
 - Do not repeat validation tests for each extension type.
 
 Example:
 ```
-### 2.3 PUT /notifications/extensions/naprise creates extension
+### 2.3 PUT /notifications/extensions/apprise creates extension
 - **Purpose:** Canonical example of extension creation with full validation.
-- **Suggested test name:** `PutNapriseExtension_CreatesAndValidatesSuccessfully`
+- **Suggested test name:** `PutAppriseExtension_CreatesAndValidatesSuccessfully`
 - [Full validation checks]
 
 ### 2.4 PUT /notifications/extensions/discord creates Discord extension

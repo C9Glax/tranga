@@ -1,19 +1,15 @@
 using Extensions;
-using Extensions.Extensions.NaprisExtensions;
+using Extensions.Extensions.AppriseExtensions;
 using Services.Notifications.Database;
 
 namespace Services.Notifications.Helpers;
 
 internal static class NotificationExtensionExtensions
 {
-    public static INotificationExtension CreateNotificationExtension(this DbNotificationExtension extension) =>
-        extension.Type switch
+    public static INotificationExtension CreateNotificationExtension(this DbNotificationExtension extension, HttpClient? client = null) =>
+        extension switch
         {
-            NotificationExtensionType.Naprise => new NapriseExtension(((DbNapriseExtension)extension).ServiceUrl),
-            NotificationExtensionType.Gotify => new Gotify(((DbNapriseExtension)extension).ServiceUrl),
-            NotificationExtensionType.Discord => new Discord(((DbNapriseExtension)extension).ServiceUrl),
-            NotificationExtensionType.NtfySh => new NtfySh(((DbNapriseExtension)extension).ServiceUrl),
-            NotificationExtensionType.Telegram => new Telegram(((DbNapriseExtension)extension).ServiceUrl),
+            DbAppriseExtension apprise => new AppriseExtension(apprise.ServiceUrl, client),
             _ => throw new NotImplementedException()
         };
 }

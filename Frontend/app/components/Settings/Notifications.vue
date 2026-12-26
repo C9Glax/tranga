@@ -13,7 +13,7 @@
                 <UCard class="m-0.5 mt-2">
                     <div class="flex flex-col gap-4">
                         <UTabs v-model="active" :items="items" orientation="vertical" value-key="slot" class="h-62">
-                            <template #naprise>
+                            <template #apprise>
                                 <UForm :state="state" class="flex flex-col gap-4">
                                     <UFormField :label="$t('common.name')" name="name">
                                         <UInput v-model="state.name" class="w-full" />
@@ -122,12 +122,12 @@
 <script setup lang="ts">
 import type {
     GetNotificationsExtensionsResponse,
-    ServicesNotificationsPutExtensionRequestNapriseServiceUrl,
+    ServicesNotificationsPutExtensionRequestAppriseServiceUrl,
     ServicesNotificationsPutExtensionRequestGotify,
     ServicesNotificationsPutExtensionRequestDiscord,
     ServicesNotificationsPutExtensionRequestNtfySh,
     ServicesNotificationsPutExtensionRequestTelegram,
-    PutNotificationsExtensionsNapriseResponses,
+    PutNotificationsExtensionsAppriseResponses,
     PutNotificationsExtensionsGotifyResponses,
     PutNotificationsExtensionsDiscordResponses,
     PutNotificationsExtensionsNtfyshResponses,
@@ -140,9 +140,9 @@ const { t } = useI18n();
 const toast = useToast();
 
 const open = ref(false);
-const active = ref<string>('naprise');
+const active = ref<string>('apprise');
 const items = [
-    { label: 'Naprise', slot: 'naprise' },
+    { label: 'Apprise', slot: 'apprise' },
     { label: 'Gotify', slot: 'gotify' },
     { label: 'Discord', slot: 'discord' },
     { label: 'ntfy.sh', slot: 'ntfysh' },
@@ -153,7 +153,7 @@ const { data: extensions } = useTranga<GetNotificationsExtensionsResponse>('/not
 
 const state = ref<
     Partial<
-        ServicesNotificationsPutExtensionRequestNapriseServiceUrl &
+        ServicesNotificationsPutExtensionRequestAppriseServiceUrl &
             ServicesNotificationsPutExtensionRequestGotify &
             ServicesNotificationsPutExtensionRequestDiscord &
             ServicesNotificationsPutExtensionRequestNtfySh &
@@ -169,44 +169,48 @@ const autoPort = () => {
 const createExtension = async () => {
     let result:
         | (
-              | PutNotificationsExtensionsNapriseResponses
+              | PutNotificationsExtensionsAppriseResponses
               | PutNotificationsExtensionsGotifyResponses
               | PutNotificationsExtensionsDiscordResponses
               | PutNotificationsExtensionsNtfyshResponses
               | PutNotificationsExtensionsTelegramResponses
           )
         | undefined = undefined;
-    switch (active.value) {
-        case 'naprise':
-            result = await useNuxtApp().$tranga<PutNotificationsExtensionsNapriseResponses>('/notifications/extensions/naprise', {
-                method: 'put',
-                body: state.value,
-            });
-            break;
-        case 'gotify':
-            result = await useNuxtApp().$tranga<PutNotificationsExtensionsGotifyResponses>('/notifications/extensions/gotify', {
-                method: 'put',
-                body: state.value,
-            });
-            break;
-        case 'discord':
-            result = await useNuxtApp().$tranga<PutNotificationsExtensionsDiscordResponses>('/notifications/extensions/discord', {
-                method: 'put',
-                body: state.value,
-            });
-            break;
-        case 'ntfysh':
-            result = await useNuxtApp().$tranga<PutNotificationsExtensionsNtfyshResponses>('/notifications/extensions/ntfysh', {
-                method: 'put',
-                body: state.value,
-            });
-            break;
-        case 'telegram':
-            result = await useNuxtApp().$tranga<PutNotificationsExtensionsTelegramResponses>('/notifications/extensions/telegram', {
-                method: 'put',
-                body: state.value,
-            });
-            break;
+    try {
+        switch (active.value) {
+            case 'apprise':
+                result = await useNuxtApp().$tranga<PutNotificationsExtensionsAppriseResponses>('/notifications/extensions/apprise', {
+                    method: 'put',
+                    body: state.value,
+                });
+                break;
+            case 'gotify':
+                result = await useNuxtApp().$tranga<PutNotificationsExtensionsGotifyResponses>('/notifications/extensions/gotify', {
+                    method: 'put',
+                    body: state.value,
+                });
+                break;
+            case 'discord':
+                result = await useNuxtApp().$tranga<PutNotificationsExtensionsDiscordResponses>('/notifications/extensions/discord', {
+                    method: 'put',
+                    body: state.value,
+                });
+                break;
+            case 'ntfysh':
+                result = await useNuxtApp().$tranga<PutNotificationsExtensionsNtfyshResponses>('/notifications/extensions/ntfysh', {
+                    method: 'put',
+                    body: state.value,
+                });
+                break;
+            case 'telegram':
+                result = await useNuxtApp().$tranga<PutNotificationsExtensionsTelegramResponses>('/notifications/extensions/telegram', {
+                    method: 'put',
+                    body: state.value,
+                });
+                break;
+        }
+    } catch {
+        // $tranga throws on error responses, e.g. when the test notification could not be sent.
     }
     if (!result) {
         toast.add({ title: t('settings.notifications.toast.addFailed'), color: 'error' });

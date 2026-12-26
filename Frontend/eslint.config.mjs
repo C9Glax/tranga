@@ -20,7 +20,7 @@ export default withNuxt(
                 'error',
                 {
                     // Brand names and symbols are not translated. Everything else needs a key.
-                    ignorePattern: '^[-#:()&/·|=\\s\\d]*$|^Tranga$|^(Komga|Kavita|Naprise|Gotify|Discord|Telegram|ntfy\\.sh|FlareSolverr)$',
+                    ignorePattern: '^[-#:()&/·|=\\s\\d]*$|^Tranga$|^(Komga|Kavita|Apprise|Gotify|Discord|Telegram|ntfy\\.sh|FlareSolverr)$',
                 },
             ],
             '@intlify/vue-i18n/no-missing-keys': 'error',
