@@ -60,8 +60,7 @@
     "settings": {
         "appearance": {
             "language": {
-                "title": "Sprache",
-                "legend": "In welcher Sprache soll Tranga angezeigt werden?"
+                "title": "Sprache"
             },
             "nsfwCovers": {
                 "title": "NSFW Einbände",
