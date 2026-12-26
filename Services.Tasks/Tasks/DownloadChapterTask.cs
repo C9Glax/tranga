@@ -126,6 +126,9 @@ internal sealed class DownloadChapterTask(Guid mangaId, Guid chapterId)
 
         logger.LogTrace("Built archive with {ImageCount} entries ({ArchiveBytes} bytes).", images.Count, archiveStream.Length);
 
+        // The scheme is changed through the Manga service, which is another process, so it is read for every file.
+        await _ctx.LoadChapterNamingScheme(stoppingToken);
+
         // Create dbFile entry for File
         DbFile dbFile = new()
         {

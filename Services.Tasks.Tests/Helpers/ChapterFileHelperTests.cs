@@ -6,6 +6,12 @@ namespace Services.Tasks.Tests.Helpers;
 
 public class ChapterFileHelperTests
 {
+    private static void UseScheme(string scheme)
+    {
+        Assert.SkipWhen(Settings.ChapterNamingSchemeLocked, "ChapterNamingScheme is locked by the environment variable.");
+        Settings.ChapterNamingScheme = scheme;
+    }
+
     [Fact]
     public void ParametersReplaced()
     {
@@ -16,7 +22,7 @@ public class ChapterFileHelperTests
             Number = "2",
             Title = "3"
         };
-        Settings.ChapterNamingScheme = "%V %C %T";
+        UseScheme("%V %C %T");
 
         string filename = chapter.CreateFileName();
         Assert.Equal("1 2 3.cbz", filename);
@@ -31,7 +37,7 @@ public class ChapterFileHelperTests
             MangaId = Guid.Empty,
             Number = "2",
         };
-        Settings.ChapterNamingScheme = $"?{parameter}(%{parameter})";
+        UseScheme($"?{parameter}(%{parameter})");
 
         string filename = chapter.CreateFileName();
         Assert.Equal(".cbz", filename);
@@ -47,7 +53,7 @@ public class ChapterFileHelperTests
             Number = "2",
             Title = null
         };
-        Settings.ChapterNamingScheme = "?V(Vol. %V )Ch. %C?T( - %T)";
+        UseScheme("?V(Vol. %V )Ch. %C?T( - %T)");
 
         string filename = chapter.CreateFileName();
         Assert.Equal("Ch. 2.cbz", filename);
@@ -63,7 +69,7 @@ public class ChapterFileHelperTests
             Number = "2",
             Title = "Title"
         };
-        Settings.ChapterNamingScheme = "?V(Vol. %V )Ch. %C?T( - %T)";
+        UseScheme("?V(Vol. %V )Ch. %C?T( - %T)");
 
         string filename = chapter.CreateFileName();
         Assert.Equal("Vol. 1 Ch. 2 - Title.cbz", filename);
@@ -78,7 +84,7 @@ public class ChapterFileHelperTests
             MangaId = Guid.Empty,
             Number = $"{character}",
         };
-        Settings.ChapterNamingScheme = "%C";
+        UseScheme("%C");
 
         string filename = chapter.CreateFileName();
         Assert.Equal(".cbz", filename);

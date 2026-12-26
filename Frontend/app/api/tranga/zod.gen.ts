@@ -2,7 +2,12 @@
 
 import * as z from 'zod/mini';
 
-export const zServicesMangaBehaviorSettings = z.object({ allowNsfw: z.boolean(), allowNsfwLocked: z.boolean() });
+export const zServicesMangaBehaviorSettings = z.object({
+    allowNsfw: z.boolean(),
+    allowNsfwLocked: z.boolean(),
+    chapterNamingScheme: z.string(),
+    chapterNamingSchemeLocked: z.boolean(),
+});
 
 export type ServicesMangaBehaviorSettingsZodType = z.infer<typeof zServicesMangaBehaviorSettings>;
 
@@ -133,7 +138,10 @@ export const zServicesMangaMetadataExtensionsList = z.object({ extensions: z.opt
 
 export type ServicesMangaMetadataExtensionsListZodType = z.infer<typeof zServicesMangaMetadataExtensionsList>;
 
-export const zServicesMangaPatchBehaviorSettingsRequest = z.object({ allowNsfw: z.nullable(z.boolean()) });
+export const zServicesMangaPatchBehaviorSettingsRequest = z.object({
+    allowNsfw: z.nullish(z.boolean()),
+    chapterNamingScheme: z.nullish(z.string()),
+});
 
 export type ServicesMangaPatchBehaviorSettingsRequestZodType = z.infer<typeof zServicesMangaPatchBehaviorSettingsRequest>;
 

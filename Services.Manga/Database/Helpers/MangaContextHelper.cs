@@ -18,4 +18,17 @@ public static class MangaContextHelper
         await mangaContext.MangaMetadataEntries
             .Where(m => m.MangaId == mangaId)
             .FirstOrDefaultAsync(s => s.Chosen == true, ct);
+
+    /// <summary>
+    /// Applies the saved chapter naming scheme to <see cref="Common.Settings.Settings.ChapterNamingScheme"/>, unless
+    /// that is locked by its environment variable.
+    /// </summary>
+    /// <param name="mangaContext">The database context to query.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public static async Task LoadChapterNamingScheme(this global::Services.Manga.Database.MangaContext mangaContext, CancellationToken ct)
+    {
+        if (!Common.Settings.Settings.ChapterNamingSchemeLocked
+            && await mangaContext.Settings.FirstOrDefaultAsync(s => s.Key == DbSetting.ChapterNamingSchemeKey, ct) is { } scheme)
+            Common.Settings.Settings.ChapterNamingScheme = scheme.Value;
+    }
 }

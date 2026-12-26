@@ -7,6 +7,32 @@ test('shows the appearance settings', async ({ page }) => {
     await screenshot(page, 'settings-appearance');
 });
 
+const behaviorSettings = { allowNsfw: false, allowNsfwLocked: false, chapterNamingScheme: 'Ch. %C', chapterNamingSchemeLocked: false };
+
+test('saves the chapter naming scheme', async ({ page }) => {
+    await page.route('**/api/mangas/settings/behavior', (route) => route.fulfill({ json: behaviorSettings }));
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Behavior' }).click();
+    const input = page.getByLabel('Chapter naming scheme');
+    await expect(input).toHaveValue('Ch. %C');
+    await input.fill('%C - %T');
+
+    const request = page.waitForRequest((r) => r.method() === 'PATCH');
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect((await request).postDataJSON()).toEqual({ chapterNamingScheme: '%C - %T' });
+    await expect(toasts(page).filter({ hasText: 'Naming scheme saved.' })).toBeVisible();
+});
+
+test('does not offer to change a chapter naming scheme set by the environment', async ({ page }) => {
+    await page.route('**/api/mangas/settings/behavior', (route) =>
+        route.fulfill({ json: { ...behaviorSettings, chapterNamingSchemeLocked: true } }),
+    );
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Behavior' }).click();
+    await expect(page.getByLabel('Chapter naming scheme')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
 test('reports a notification extension that cannot be added', async ({ page }) => {
     // the server answers 400 when the test notification cannot be delivered
     await page.route('**/api/notifications/extensions/apprise', (route) => route.fulfill({ status: 400 }));

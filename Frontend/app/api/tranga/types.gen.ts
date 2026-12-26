@@ -2,7 +2,12 @@
 
 export type ClientOptions = { baseUrl: `${string}://${string}/api` | (string & {}) };
 
-export type ServicesMangaBehaviorSettings = { allowNsfw: boolean; allowNsfwLocked: boolean };
+export type ServicesMangaBehaviorSettings = {
+    allowNsfw: boolean;
+    allowNsfwLocked: boolean;
+    chapterNamingScheme: string;
+    chapterNamingSchemeLocked: boolean;
+};
 
 export type ServicesMangaChapter = {
     chapterId: string;
@@ -209,7 +214,7 @@ export type ServicesMangaMetadataExtension = { metadataExtensionId: string; name
 
 export type ServicesMangaMetadataExtensionsList = { extensions?: Array<ServicesMangaMetadataExtension> };
 
-export type ServicesMangaPatchBehaviorSettingsRequest = { allowNsfw: null | boolean };
+export type ServicesMangaPatchBehaviorSettingsRequest = { allowNsfw?: null | boolean; chapterNamingScheme?: null | string };
 
 export type ServicesMangaPatchMangaDownloadLinkRequest = { matched: boolean; priority: number | string };
 

@@ -31,8 +31,29 @@ public static class Settings
     public static Language DownloadLanguage { get => _downloadLanguage; set => UpdateValue(ref _downloadLanguage, value); }
     private static Language _downloadLanguage = new (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DownloadLanguage")) ? "en" : Environment.GetEnvironmentVariable("DownloadLanguage")!);
     
-    public static string ChapterNamingScheme { get => _chapterNamingScheme; set => UpdateValue(ref _chapterNamingScheme, value); }
-    private static string _chapterNamingScheme = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ChapterNamingScheme")) ? "?V(Vol. %V ) Ch. %C?T( - %T)" : Environment.GetEnvironmentVariable("ChapterNamingScheme")!;
+    /// <summary>
+    /// The value of the <c>ChapterNamingScheme</c> environment variable when it is not empty, otherwise <c>null</c>.
+    /// </summary>
+    private static readonly string? _chapterNamingSchemeFromEnv = Environment.GetEnvironmentVariable("ChapterNamingScheme") is { Length: > 0 } envScheme ? envScheme : null;
+    private static string _chapterNamingScheme = "?V(Vol. %V ) Ch. %C?T( - %T)";
+
+    /// <summary>
+    /// How chapter files are named. When the <c>ChapterNamingScheme</c> environment variable is set it is final
+    /// (see <see cref="ChapterNamingSchemeLocked"/>); otherwise the value can be changed at runtime.
+    /// </summary>
+    public static string ChapterNamingScheme
+    {
+        get => _chapterNamingSchemeFromEnv ?? _chapterNamingScheme;
+        set
+        {
+            if (ChapterNamingSchemeLocked)
+                throw new InvalidOperationException("ChapterNamingScheme is set through the ChapterNamingScheme environment variable and cannot be changed at runtime.");
+            UpdateValue(ref _chapterNamingScheme, value);
+        }
+    }
+
+    /// <summary>Whether <see cref="ChapterNamingScheme"/> is fixed by the <c>ChapterNamingScheme</c> environment variable.</summary>
+    public static bool ChapterNamingSchemeLocked => _chapterNamingSchemeFromEnv is not null;
 
     // ReSharper disable once RedundantAssignment
     private static void UpdateValue<T>(ref T val, T newValue)

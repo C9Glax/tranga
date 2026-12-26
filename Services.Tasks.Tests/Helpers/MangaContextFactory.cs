@@ -31,13 +31,15 @@ internal static class MangaContextFactory
     /// Builds a <see cref="IServiceProvider"/> with a <see cref="MangaContext"/> registered (scoped) against a fresh
     /// temp-file Sqlite database whose schema is already created. For tests that resolve the context from a scope.
     /// </summary>
-    internal static IServiceProvider CreateServices()
+    /// <param name="configure">Registers further services a test needs.</param>
+    internal static IServiceProvider CreateServices(Action<IServiceCollection>? configure = null)
     {
         Directory.CreateDirectory(RootDirectory);
         string dbPath = Path.Combine(RootDirectory, $"{Guid.NewGuid():N}.db");
 
         ServiceCollection services = new();
         services.AddDbContext<MangaContext>(options => options.UseSqlite($"Data Source={dbPath}"));
+        configure?.Invoke(services);
         ServiceProvider provider = services.BuildServiceProvider();
 
         using IServiceScope scope = provider.CreateScope();

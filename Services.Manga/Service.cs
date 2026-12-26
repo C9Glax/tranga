@@ -4,6 +4,7 @@ using Common.Settings;
 using Extensions;
 using Microsoft.EntityFrameworkCore;
 using Services.Manga.Database;
+using Services.Manga.Database.Helpers;
 using Services.Manga.Features;
 using Services.Manga.Helpers;
 using Task = System.Threading.Tasks.Task;
@@ -42,6 +43,7 @@ public sealed class Service : Common.Services.Service
                 && context.Settings.FirstOrDefaultAsync(s => s.Key == DbSetting.AllowNsfwKey).Result is { } allowNsfw
                 && bool.TryParse(allowNsfw.Value, out bool allowNsfwValue))
                 Settings.AllowNSFW = allowNsfwValue;
+            context.LoadChapterNamingScheme(CancellationToken.None).Wait();
 
             // The user-defined sources live in this service's database; then load all download extensions.
             DownloadExtensionsCollection.RegisterProvider(CustomDownloaderStore.CreateProvider(App.Services));

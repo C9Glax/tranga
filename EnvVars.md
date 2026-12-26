@@ -7,7 +7,7 @@ but not passed through by the shipped compose file.
 |---|---|---|---|
 | AllowNSFW | `ALLOWNSFW` | unset | NSFW content in search results. `true` or `false` locks the option; unset means `false` and it can be changed under Settings, Behavior |
 | DownloadLanguage | `DOWNLOADLANGUAGE` | `en` | Language of downloaded chapters |
-| ChapterNamingScheme | `CHAPTERNAMINGSCHEME` | `?V(Vol. %V ) Ch. %C?T( - %T)` | Chapter file names: `%V` volume, `%C` chapter, `%T` title; `?X(...)` is kept only if `%X` has a value |
+| ChapterNamingScheme | `CHAPTERNAMINGSCHEME` | `?V(Vol. %V ) Ch. %C?T( - %T)` | Chapter file names: `%V` volume, `%C` chapter, `%T` title; `?X(...)` is kept only if `%X` has a value. Setting it locks the option; unset, it can be changed under Settings, Behavior |
 | MangaDirectory | `MangaDirectory` | `Manga` | Host directory for downloaded manga (compose only; covers are in a Docker volume). For Komga, mount it at `/tranga` |
 | PUID | `PUID` | `1000` | User ID owning the files in `MangaDirectory` (compose only) |
 | PGID | `PGID` | `1000` | Group ID owning the files in `MangaDirectory` (compose only) |
