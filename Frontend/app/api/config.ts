@@ -6,7 +6,7 @@ export default {
         '../Services.Libraries/openapi/Services.Libraries.json',
         '../Services.Auth/openapi/Services.Auth.json',
     ],
-    output: { path: `app/api/tranga`, postProcess: ['eslint', 'prettier'] },
+    output: { path: `app/api/tranga`, postProcess: ['prettier'] },
     plugins: [
         { name: '@hey-api/typescript' },
         { name: 'zod', compatibilityVersion: 'mini', types: { infer: true }, requests: false, responses: false, definitions: false },

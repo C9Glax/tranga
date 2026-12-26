@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Services.Manga | v1",
     "version": "1.0.0"
@@ -299,9 +299,6 @@
           "200": {
             "description": "OK"
           },
-          "404": {
-            "description": "Not Found"
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -311,6 +308,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       }
@@ -400,9 +400,6 @@
           "200": {
             "description": "OK"
           },
-          "404": {
-            "description": "Not Found"
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -412,6 +409,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       }
@@ -523,9 +523,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found"
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -535,6 +532,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       }
@@ -1308,9 +1308,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found"
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1320,6 +1317,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       },
@@ -2746,22 +2746,7 @@
   },
   "tags": [
     {
-      "name": "Manga"
-    },
-    {
-      "name": "Metadata"
-    },
-    {
       "name": "Chapter"
-    },
-    {
-      "name": "Download"
-    },
-    {
-      "name": "Files"
-    },
-    {
-      "name": "Settings"
     },
     {
       "name": "CustomDownloaders"
@@ -2770,7 +2755,22 @@
       "name": "Dependencies"
     },
     {
+      "name": "Download"
+    },
+    {
+      "name": "Files"
+    },
+    {
       "name": "GitInfo"
+    },
+    {
+      "name": "Manga"
+    },
+    {
+      "name": "Metadata"
+    },
+    {
+      "name": "Settings"
     }
   ]
 }

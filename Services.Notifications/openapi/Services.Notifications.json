@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Services.Notifications | v1",
     "version": "1.0.0"
@@ -359,13 +359,13 @@
   },
   "tags": [
     {
-      "name": "Notifications"
-    },
-    {
       "name": "Dependencies"
     },
     {
       "name": "GitInfo"
+    },
+    {
+      "name": "Notifications"
     }
   ]
 }

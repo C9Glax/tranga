@@ -572,10 +572,10 @@ export const zServicesTasksTaskTask = z.object({
 
 export type ServicesTasksTaskTaskZodType = z.infer<typeof zServicesTasksTaskTask>;
 
-export const zServicesTasksTask = z.union([
-    z.intersection(z.object({ kind: z.optional(z.literal('Services_Tasks_TaskTask')) }), zServicesTasksTaskTask),
-    z.intersection(z.object({ kind: z.optional(z.literal('Services_Tasks_TaskMangaTask')) }), zServicesTasksTaskMangaTask),
-    z.intersection(z.object({ kind: z.optional(z.literal('Services_Tasks_TaskChapterTask')) }), zServicesTasksTaskChapterTask),
+export const zServicesTasksTask = z.discriminatedUnion('kind', [
+    z.extend(zServicesTasksTaskTask, { kind: z.literal('Services_Tasks_TaskTask') }),
+    z.extend(zServicesTasksTaskMangaTask, { kind: z.literal('Services_Tasks_TaskMangaTask') }),
+    z.extend(zServicesTasksTaskChapterTask, { kind: z.literal('Services_Tasks_TaskChapterTask') }),
 ]);
 
 export type ServicesTasksTaskZodType = z.infer<typeof zServicesTasksTask>;

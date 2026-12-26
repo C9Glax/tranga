@@ -4,7 +4,8 @@ export default defineNuxtPlugin({
     name: 'tranga-api',
     dependsOn: ['apiBaseUrl'],
     async setup(nuxtApp) {
-        const tranga = $fetch.create({
+        // Typed explicitly for the same reason as in apiBaseUrl.ts
+        const tranga: typeof $fetch = $fetch.create({
             baseURL: nuxtApp.$apiBaseUrl as string,
             onRequest({ options }) {
                 const token = getAuthToken();

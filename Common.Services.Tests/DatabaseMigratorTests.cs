@@ -5,6 +5,7 @@ using Common.Database;
 using Common.Tests;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
 namespace Common.Services.Tests;
@@ -19,7 +20,11 @@ public class DatabaseMigratorTests : TrangaTest
     {
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(ct);
-        await using EmptyContext context = new(new DbContextOptionsBuilder<EmptyContext>().UseSqlite(connection).Options);
+        // EF Core throws for a context without migrations, which is what this one is
+        await using EmptyContext context = new(new DbContextOptionsBuilder<EmptyContext>()
+            .UseSqlite(connection)
+            .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.MigrationsNotFound))
+            .Options);
 
         await context.Database.MigrateWithLockAsync(ct);
 
