@@ -35,6 +35,13 @@ export async function mockApi(context: BrowserContext, origin: string) {
     const handlers: Record<string, (request: Request, pathId: string) => unknown> = {
         'GET /auth/status': () => ({ enabled: api.authEnabled, configured: true }),
         'POST /auth/login': () => ({ token: 'e2e-token' }),
+        'GET /mangas/settings/behavior': () => ({
+            allowNsfw: false,
+            allowNsfwLocked: false,
+            chapterNamingScheme: '?V(Vol. %V ) Ch. %C?T( - %T)',
+            chapterNamingSchemeLocked: false,
+            downloadLanguage: 'en',
+        }),
         'GET /mangas': () => mangas,
         'GET /mangas/{id}': (_, mangaId) => mangas.find((m) => m.mangaId === mangaId),
         'GET /mangas/{id}/downloadLinks': (_, mangaId) => downloadLinks.filter((l) => l.mangaId === mangaId),

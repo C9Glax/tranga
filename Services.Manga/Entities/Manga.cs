@@ -11,6 +11,9 @@ public sealed record Manga
     /// <summary>Whether this manga is being actively monitored for new chapters/updates.</summary>
     public required bool Monitored { get; init; }
 
+    /// <summary>The language chapters are downloaded in, if this manga overrides the global setting.</summary>
+    public string? DownloadLanguage { get; init; }
+
     /// <summary>The currently chosen metadata entry for this manga, if any.</summary>
     public Metadata? MetadataEntry { get; init; }
 

@@ -1,5 +1,3 @@
-using Common.Datatypes;
-
 namespace Common.Tests.Settings;
 
 // Settings holds static mutable state shared across the whole test process, so each test
@@ -37,23 +35,16 @@ public class SettingsTests
         Assert.Equal(original, Common.Settings.Settings.AllowNSFW);
     }
 
-    [Fact]
-    public void DownloadLanguageCanBeUpdatedAfterInitialization()
-    {
-        Language original = Common.Settings.Settings.DownloadLanguage;
-        try
-        {
-            Common.Settings.Settings.DownloadLanguage = new Language("ja");
-            Assert.Equal("ja", Common.Settings.Settings.DownloadLanguage.Name);
-
-            Common.Settings.Settings.DownloadLanguage = new Language("de");
-            Assert.Equal("de", Common.Settings.Settings.DownloadLanguage.Name);
-        }
-        finally
-        {
-            Common.Settings.Settings.DownloadLanguage = original;
-        }
-    }
+    [Theory]
+    [InlineData("en", true)]
+    [InlineData("pt-BR", true)]
+    [InlineData("es-419", true)]
+    [InlineData("zh-Hant", true)]
+    [InlineData("english", false)]
+    [InlineData("EN", false)]
+    [InlineData("en_US", false)]
+    public void DownloadLanguagePatternAcceptsLanguageCodes(string code, bool accepted) =>
+        Assert.Equal(accepted, System.Text.RegularExpressions.Regex.IsMatch(code, Common.Settings.Settings.DownloadLanguagePattern));
 
     [Fact]
     public void ChapterNamingSchemeCanBeUpdatedAfterInitialization()

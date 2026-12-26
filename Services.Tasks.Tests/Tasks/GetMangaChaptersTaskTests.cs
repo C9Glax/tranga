@@ -78,6 +78,38 @@ public class GetMangaChaptersTaskTests : TrangaTest
         Assert.Equal(2, await ctx.Chapters.CountAsync(ct));
     }
 
+    private async Task MarkDownloaded(MangaContext ctx)
+    {
+        DbFile file = new() { Path = "/downloads", Name = "chapter.cbz", MimeType = "application/zip" };
+        await ctx.Files.AddAsync(file, ct);
+        (await ctx.ChapterDownloadLinks.SingleAsync(ct)).FileId = file.FileId;
+        await ctx.SaveChangesAsync(ct);
+    }
+
+    [Fact]
+    public async Task MergeChaptersAsync_NumberDownloadedUnderAnUnlistedIdentifier_IsNotAddedAgain()
+    {
+        // e.g. chapter 1 was downloaded in the previous download language
+        (MangaContext ctx, DbManga manga) = await Setup();
+        await Merge(ctx, manga, Info("1", "/en-1"));
+        await MarkDownloaded(ctx);
+
+        Assert.Equal((1, 0, 1), await Merge(ctx, manga, Info("1", "/de-1"), Info("2", "/de-2")));
+        Assert.Equal(2, await ctx.Chapters.CountAsync(ct));
+        Assert.Equal(2, await ctx.ChapterDownloadLinks.CountAsync(ct));
+    }
+
+    [Fact]
+    public async Task MergeChaptersAsync_NumberDownloadedUnderAStillListedIdentifier_AddsTheOtherEntry()
+    {
+        (MangaContext ctx, DbManga manga) = await Setup();
+        await Merge(ctx, manga, Info("5", "/five"));
+        await MarkDownloaded(ctx);
+
+        Assert.Equal((1, 0, 1), await Merge(ctx, manga, Info("5", "/five"), Info("5", "/ex", "ex")));
+        Assert.Equal(2, await ctx.Chapters.CountAsync(ct));
+    }
+
     [Fact]
     public async Task MergeChaptersAsync_SameNumberFromSameExtension_CreatesSeparateChapter()
     {

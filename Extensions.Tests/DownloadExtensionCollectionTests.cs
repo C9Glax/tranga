@@ -64,7 +64,7 @@ public sealed class DownloadExtensionCollectionTests : Common.Tests.TrangaTest
     public async Task SearchDefaultsToDownloadLanguageWhenQueryHasNoLanguage()
     {
         // Individual extensions should never see a null Language - Search fills it in from
-        // Settings.DownloadLanguage before dispatching, so every extension defaults consistently.
+        // Settings.DefaultDownloadLanguage before dispatching, so every extension defaults consistently.
         SearchQuery searchQuery = new()
         {
             Title = "Sousou no Frieren"
@@ -99,7 +99,7 @@ public sealed class DownloadExtensionCollectionTests : Common.Tests.TrangaTest
 
         public string? ParseIdentifierFromUrl(string url) => null;
 
-        public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct) =>
+        public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct) =>
             Task.FromResult<List<ChapterInfo>?>(null);
 
         public Task<List<ChapterImage>?> FetchChapterImages(ChapterInfo chapterInfo, CancellationToken ct) =>

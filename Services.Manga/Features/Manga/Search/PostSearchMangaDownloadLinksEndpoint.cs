@@ -34,6 +34,7 @@ internal abstract class PostSearchMangaDownloadLinksEndpoint
         SearchQuery query = req?.SearchTerm is { Length: > 0 } term
             ? source.ToSearchQuery() with { Title = term }
             : source.ToSearchQuery();
+        query = query with { Language = await mangaContext.GetDownloadLanguage(source.Manga, ct) };
 
         List<MangaInfo> searchResult = DownloadExtensionsCollection.SearchAll(query, ct);
 

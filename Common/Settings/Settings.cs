@@ -1,5 +1,3 @@
-using Common.Datatypes;
-
 namespace Common.Settings;
 
 public static class Settings
@@ -28,9 +26,12 @@ public static class Settings
     /// <summary>Whether <see cref="AllowNSFW"/> is fixed by the <c>AllowNSFW</c> environment variable.</summary>
     public static bool AllowNSFWLocked => _allowNsfwFromEnv.HasValue;
 
-    public static Language DownloadLanguage { get => _downloadLanguage; set => UpdateValue(ref _downloadLanguage, value); }
-    private static Language _downloadLanguage = new (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DownloadLanguage")) ? "en" : Environment.GetEnvironmentVariable("DownloadLanguage")!);
-    
+    /// <summary>The download language used while none is stored in the settings.</summary>
+    public const string DefaultDownloadLanguage = "en";
+
+    /// <summary>The shape of a language code accepted as download language, e.g. <c>en</c>, <c>pt-BR</c> or <c>es-419</c>.</summary>
+    public const string DownloadLanguagePattern = "^[a-z]{2,3}(-([A-Z]{2}|[A-Z][a-z]{3}|[0-9]{3}))?$";
+
     /// <summary>
     /// The value of the <c>ChapterNamingScheme</c> environment variable when it is not empty, otherwise <c>null</c>.
     /// </summary>

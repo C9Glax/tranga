@@ -1,3 +1,4 @@
+using Common.Datatypes;
 using Extensions;
 using Extensions.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -56,10 +57,11 @@ internal abstract class PostMangaDownloadLinkEndpoint
             Url = req.Url
         };
 
+        Language language = await mangaContext.GetDownloadLanguage(source.Manga, ct);
         List<ChapterInfo>? chapters;
         try
         {
-            chapters = await extension.GetChapters(downloadLink.ToMangaInfo(), ct);
+            chapters = await extension.GetChapters(downloadLink.ToMangaInfo(), language, ct);
         }
         catch
         {

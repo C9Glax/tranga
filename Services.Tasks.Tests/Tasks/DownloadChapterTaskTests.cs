@@ -137,7 +137,7 @@ public class DownloadChapterTaskTests : TrangaTest
 
         public string? ParseIdentifierFromUrl(string url) => null;
 
-        public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, CancellationToken ct) => Task.FromResult<List<ChapterInfo>?>([]);
+        public Task<List<ChapterInfo>?> GetChapters(MangaInfo mangaInfo, Language language, CancellationToken ct) => Task.FromResult<List<ChapterInfo>?>([]);
 
         public Task<List<ChapterImage>?> FetchChapterImages(ChapterInfo chapterInfo, CancellationToken ct)
         {

@@ -24,7 +24,8 @@
         "save": "Save",
         "edit": "Edit",
         "test": "Test",
-        "baseUrl": "Base URL"
+        "baseUrl": "Base URL",
+        "downloadLanguage": "Download language"
     },
     "nav": {
         "tranga": "Tranga",
@@ -101,6 +102,7 @@
                 "label": "Allow NSFW content",
                 "description": "Include NSFW manga in search results and allow NSFW sources."
             },
+            "downloadLanguageDescription": "Language chapters are downloaded in, unless a manga sets its own. Chapters already downloaded are kept.",
             "updateFailed": "Failed to update setting.",
             "updateFailedFallback": "Could not update the setting.",
             "downloads": "Downloads",
@@ -194,6 +196,7 @@
     "manga": {
         "monitored": "Monitored",
         "notMonitored": "Not Monitored",
+        "defaultDownloadLanguage": "Default ({language})",
         "viewInLibrary": "View in Library",
         "nav": {
             "manga": "Manga",
@@ -375,6 +378,8 @@
         "monitoringStopped": "Stopped Monitoring",
         "monitoringStartFailed": "Could not start monitoring",
         "monitoringStopFailed": "Could not stop monitoring",
+        "downloadLanguageChanged": "Download language changed",
+        "downloadLanguageChangeFailed": "Could not change the download language",
         "mangaRemoved": "Manga removed",
         "mangaRemoveFailed": "Could not remove Manga!",
         "syncQueued": "Library sync queued!",
@@ -404,6 +409,10 @@
             "goToManga": {
                 "title": "Open the Manga page",
                 "body": "This is where you'll manage download links and see progress."
+            },
+            "downloadLanguage": {
+                "title": "Choose the language",
+                "body": "Pick the language to download this series in before you match a source, as matching starts the download. Or keep the default, which is set under Settings → Behavior."
             },
             "moreDownloadLinks": {
                 "title": "Find download sources",

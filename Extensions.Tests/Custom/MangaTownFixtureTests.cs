@@ -115,7 +115,7 @@ public sealed class MangaTownFixtureTests : Common.Tests.TrangaTest, IDisposable
     [Fact]
     public async Task ChaptersAreOnTheSeriesPageAndTheirNumberComesFromTheUrlNotTheVolume()
     {
-        List<ChapterInfo>? chapters = await _extension.GetChapters(Series("/manga/vagabond/"), ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(Series("/manga/vagabond/"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["327", "326", "325"], chapters.Select(c => c.Number));
@@ -138,7 +138,7 @@ public sealed class MangaTownFixtureTests : Common.Tests.TrangaTest, IDisposable
             </ul>
             """);
 
-        List<ChapterInfo>? chapters = await _extension.GetChapters(Series("/manga/odd/"), ct);
+        List<ChapterInfo>? chapters = await _extension.GetChapters(Series("/manga/odd/"), "en"!, ct);
 
         Assert.NotNull(chapters);
         Assert.Equal(["6.5", "6", "1"], chapters.Select(c => c.Number));

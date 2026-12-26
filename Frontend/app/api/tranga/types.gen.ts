@@ -7,6 +7,7 @@ export type ServicesMangaBehaviorSettings = {
     allowNsfwLocked: boolean;
     chapterNamingScheme: string;
     chapterNamingSchemeLocked: boolean;
+    downloadLanguage: string;
 };
 
 export type ServicesMangaChapter = {
@@ -161,6 +162,7 @@ export type ServicesMangaImagesSpec = {
 export type ServicesMangaManga = {
     mangaId: string;
     monitored: boolean;
+    downloadLanguage?: null | string;
     metadataEntry?: null | ServicesMangaMetadata;
     downloadLinks?: null | Array<ServicesMangaDownloadLink>;
 };
@@ -214,7 +216,13 @@ export type ServicesMangaMetadataExtension = { metadataExtensionId: string; name
 
 export type ServicesMangaMetadataExtensionsList = { extensions?: Array<ServicesMangaMetadataExtension> };
 
-export type ServicesMangaPatchBehaviorSettingsRequest = { allowNsfw?: null | boolean; chapterNamingScheme?: null | string };
+export type ServicesMangaPatchBehaviorSettingsRequest = {
+    allowNsfw?: null | boolean;
+    chapterNamingScheme?: null | string;
+    downloadLanguage?: null | string;
+};
+
+export type ServicesMangaPatchMangaDownloadLanguageRequest = { downloadLanguage: null | string };
 
 export type ServicesMangaPatchMangaDownloadLinkRequest = { matched: boolean; priority: number | string };
 
@@ -969,6 +977,34 @@ export type PatchMangasByMangaIdMonitoredErrors = {
 };
 
 export type PatchMangasByMangaIdMonitoredResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PatchMangasByMangaIdDownloadLanguageData = {
+    body: ServicesMangaPatchMangaDownloadLanguageRequest;
+    path: { mangaId: string };
+    query?: never;
+    url: '/mangas/{mangaId}/downloadLanguage';
+};
+
+export type PatchMangasByMangaIdDownloadLanguageErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServicesMangaHttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PatchMangasByMangaIdDownloadLanguageError =
+    PatchMangasByMangaIdDownloadLanguageErrors[keyof PatchMangasByMangaIdDownloadLanguageErrors];
+
+export type PatchMangasByMangaIdDownloadLanguageResponses = {
     /**
      * OK
      */

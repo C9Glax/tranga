@@ -9,6 +9,7 @@ internal static class MangaDTOHelper
     {
         MangaId = source.MangaId,
         Monitored = source.Manga.Monitored,
+        DownloadLanguage = source.Manga.DownloadLanguage,
         MetadataEntry = source.Metadata.ToDTO() with
         {
             Chosen = source.Chosen

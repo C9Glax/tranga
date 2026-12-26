@@ -81,7 +81,7 @@ public static class DownloadExtensionsCollection
     public static List<MangaInfo> Search(SearchQuery searchQuery, IDownloadExtension[] extensions, CancellationToken ct)
     {
         if (searchQuery.Language is null)
-            searchQuery = searchQuery with { Language = Settings.DownloadLanguage };
+            searchQuery = searchQuery with { Language = Settings.DefaultDownloadLanguage };
 
         List<Task<List<MangaInfo>?>> tasks = extensions.Select(e => SearchSafe(e, searchQuery, ct)).ToList();
 

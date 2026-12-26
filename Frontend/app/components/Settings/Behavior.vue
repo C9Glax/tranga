@@ -21,6 +21,20 @@
                 <p class="font-semibold">{{ $t('settings.behavior.downloads') }}</p>
             </template>
 
+            <UFormField
+                :label="$t('common.downloadLanguage')"
+                :description="$t('settings.behavior.downloadLanguageDescription')"
+                class="mb-4">
+                <USelectMenu
+                    :model-value="settings?.downloadLanguage"
+                    :items="languageItems"
+                    value-key="value"
+                    :disabled="!settings || savingLanguage"
+                    :loading="savingLanguage"
+                    class="w-full sm:w-64"
+                    @update:model-value="setDownloadLanguage" />
+            </UFormField>
+
             <form class="flex flex-col items-start gap-3" @submit.prevent="saveScheme">
                 <UFormField
                     :label="$t('settings.behavior.chapterNamingScheme.label')"
@@ -56,7 +70,7 @@ import type { ServicesMangaBehaviorSettings } from '~/api/tranga';
 import { ApiKeys } from '~/composables/ApiKeys';
 import { FetchError } from 'ofetch';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const toast = useToast();
 
 const { data: settings, refresh } = useTranga<ServicesMangaBehaviorSettings>('/mangas/settings/behavior', {
@@ -84,6 +98,22 @@ const setAllowNsfw = async (value: boolean | 'indeterminate') => {
     } finally {
         await refresh();
         saving.value = false;
+    }
+};
+
+const languageItems = computed(() => downloadLanguageItems(locale.value, settings.value?.downloadLanguage));
+
+const savingLanguage = ref(false);
+
+const setDownloadLanguage = async (downloadLanguage: string) => {
+    savingLanguage.value = true;
+    try {
+        await useNuxtApp().$tranga('/mangas/settings/behavior', { method: 'patch', body: { downloadLanguage } });
+    } catch (error: unknown) {
+        showError(error);
+    } finally {
+        await refresh();
+        savingLanguage.value = false;
     }
 };
 

@@ -1,3 +1,5 @@
+using Common.Datatypes;
+using Common.Settings;
 using Microsoft.EntityFrameworkCore;
 
 namespace Services.Manga.Database.Helpers;
@@ -31,4 +33,17 @@ public static class MangaContextHelper
             && await mangaContext.Settings.FirstOrDefaultAsync(s => s.Key == DbSetting.ChapterNamingSchemeKey, ct) is { } scheme)
             Common.Settings.Settings.ChapterNamingScheme = scheme.Value;
     }
+
+    /// <summary>
+    /// The global download language: the stored setting, or <see cref="Settings.DefaultDownloadLanguage"/>.
+    /// </summary>
+    public static async Task<Language> GetDownloadLanguage(this global::Services.Manga.Database.MangaContext mangaContext, CancellationToken ct) =>
+        new((await mangaContext.Settings.FirstOrDefaultAsync(s => s.Key == DbSetting.DownloadLanguageKey, ct))?.Value
+            ?? Settings.DefaultDownloadLanguage);
+
+    /// <summary>
+    /// The language chapters of <paramref name="manga"/> are downloaded in: its own, or else the global one.
+    /// </summary>
+    public static async Task<Language> GetDownloadLanguage(this global::Services.Manga.Database.MangaContext mangaContext, DbManga manga, CancellationToken ct) =>
+        manga.DownloadLanguage is { } language ? new Language(language) : await mangaContext.GetDownloadLanguage(ct);
 }

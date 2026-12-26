@@ -37,6 +37,19 @@
                             :class="{ 'opacity-50 pointer-events-none': togglingMonitored }"
                             @click="toggleMonitored" />
                     </div>
+                    <div v-if="manga" ref="download-language" class="sm:w-64">
+                        <UFormField :label="$t('common.downloadLanguage')">
+                            <USelectMenu
+                                :model-value="manga.downloadLanguage ?? GLOBAL_LANGUAGE"
+                                :items="languageItems"
+                                value-key="value"
+                                :loading="savingLanguage"
+                                :disabled="savingLanguage"
+                                class="w-full"
+                                :ui="{ content: 'tour-download-language-options' }"
+                                @update:model-value="setDownloadLanguage" />
+                        </UFormField>
+                    </div>
                     <UUser
                         v-if="manga?.metadataEntry"
                         :avatar="{
@@ -71,7 +84,8 @@
 
 <script setup lang="ts">
 import { MangaCover } from '#components';
-import type { ServicesMangaManga } from '~/api/tranga';
+import type { ServicesMangaBehaviorSettings, ServicesMangaManga } from '~/api/tranga';
+import { ApiKeys } from '~/composables/ApiKeys';
 import { releaseStatusBadgeColor } from '~/utils/releaseStatusBadgeColor';
 import useMetadataExtensions from '~/composables/MetadataExtension';
 
@@ -93,6 +107,33 @@ const toggleMonitored = async () => {
         await patchMangaMonitored(props.manga.mangaId, !props.manga.monitored);
     } finally {
         togglingMonitored.value = false;
+    }
+};
+
+// select items cannot have a null value
+const GLOBAL_LANGUAGE = 'global';
+
+useTourTargetRef('download-language');
+
+const { t, locale } = useI18n();
+const { data: settings } = useTranga<ServicesMangaBehaviorSettings>('/mangas/settings/behavior', { key: ApiKeys.BehaviorSettings });
+const languageItems = computed(() => {
+    const global = settings.value?.downloadLanguage;
+    const language = global ? downloadLanguageName(global, locale.value) : '…';
+    return [
+        { value: GLOBAL_LANGUAGE, label: t('manga.defaultDownloadLanguage', { language }) },
+        ...downloadLanguageItems(locale.value, props.manga?.downloadLanguage),
+    ];
+});
+
+const savingLanguage = ref(false);
+const setDownloadLanguage = async (value: string) => {
+    if (!props.manga?.mangaId) return;
+    savingLanguage.value = true;
+    try {
+        await patchMangaDownloadLanguage(props.manga.mangaId, value === GLOBAL_LANGUAGE ? null : value);
+    } finally {
+        savingLanguage.value = false;
     }
 };
 

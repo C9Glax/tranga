@@ -74,7 +74,11 @@ internal static class EndpointHelpers
         builder.MapPatch("{mangaId}/monitored", PatchMangaMonitoredEndpoint.Handle)
             .WithSummary("Set the monitored status of a Manga");
 
-        builder.MapPost("{mangaId}/sync", PostMangaSyncEndpoint.Handle)
+        builder.MapPatch("{mangaId}/downloadLanguage", PatchMangaDownloadLanguageEndpoint.Handle)
+            .ProducesValidationProblem()
+            .WithSummary("Set the download language of a Manga");
+
+        builder.MapPost("{mangaId}/sync",PostMangaSyncEndpoint.Handle)
             .WithSummary("Manually trigger a metadata sync to any linked library extensions (e.g. Komga)");
 
         builder.MapPost("{mangaId}/remove", PostMangaRemoveEndpoint.Handle)

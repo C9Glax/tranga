@@ -31,16 +31,20 @@ internal abstract class PostSearchMangaEndpoint
     {
         if (req.SearchQuery is { MangaDexSeriesId: null, MangaUpdatesSeriesId: null, Title: null })
             return TypedResults.BadRequest();
-        
+
+        SearchQuery query = req.SearchQuery.Language is null
+            ? req.SearchQuery with { Language = await mangaContext.GetDownloadLanguage(ct) }
+            : req.SearchQuery;
+
         List<SearchResult> searchResults;
-        if (req.SearchQuery.Title is { } title && UriHelper.IsWebUrl(title, out _))
+        if (query.Title is { } title && UriHelper.IsWebUrl(title, out _))
         {
             // A pasted manga page URL: look up exactly that series on the extension(s) owning the site. The URL
             // already names the site, so the selected MetadataExtensionIds do not apply.
             (IMetadataExtension Extension, SearchQuery Query)[] lookups = MetadataExtensionsCollection.ParseUrl(title);
             searchResults = lookups.Length > 0
                 ? MetadataExtensionsCollection.Search(
-                    lookups.Select(l => (l.Extension, l.Query with { Language = req.SearchQuery.Language })).ToArray(), ct)
+                    lookups.Select(l => (l.Extension, l.Query with { Language = query.Language })).ToArray(), ct)
                 : [];
         }
         else
@@ -50,7 +54,7 @@ internal abstract class PostSearchMangaEndpoint
                     .ToArray()
                 : MetadataExtensionsCollection.Extensions;
 
-            searchResults = MetadataExtensionsCollection.Search(req.SearchQuery, extensions, ct);
+            searchResults = MetadataExtensionsCollection.Search(query, extensions, ct);
         }
 
         List<DbMetadata> metadataList = [];

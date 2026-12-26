@@ -26,7 +26,7 @@ public sealed class MetadataExtensionCollectionTests : Common.Tests.TrangaTest
     public async Task SearchDefaultsToDownloadLanguageWhenQueryHasNoLanguage()
     {
         // Individual extensions should never see a null Language - Search fills it in from
-        // Settings.DownloadLanguage before dispatching, so every extension defaults consistently.
+        // Settings.DefaultDownloadLanguage before dispatching, so every extension defaults consistently.
         SearchQuery searchQuery = new()
         {
             Title = "Sousou no Frieren"
