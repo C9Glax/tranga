@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
@@ -734,25 +735,40 @@ public sealed class SelectorDownloadExtension : IDownloadExtension, IDisposable
     /// <summary>
     /// Downloads and parses a page (HTML) or an answer of the API (JSON). Null when the request failed (blocked host,
     /// network error, non-success status) or the answer is not in the format of the source.
+    /// Websites turn down a request now and then, so a failed one is tried again like an image is. Not after a timeout,
+    /// which would make a hanging site take several times as long, or when the page does not exist.
     /// </summary>
     private async Task<FetchedPage?> TryFetchPage(Uri url, CancellationToken ct, RequestMethod method = RequestMethod.Get)
     {
-        try
+        for (int attempt = 1; ; attempt++)
         {
-            using HttpRequestMessage request = CreateRequest(url, null, api: _definition.Format == SourceFormat.Json, method: method);
-            using HttpResponseMessage response = await ClientFor(url).SendAsync(request, ct);
-            if (!response.IsSuccessStatusCode)
+            bool lastAttempt = attempt >= ImageDownloader.DefaultAttempts;
+            try
             {
-                ExtensionLog.Logger.LogWarning("{Source}: {Url} answered with HTTP {Status}.", Name, url, (int)response.StatusCode);
-                return null;
+                using HttpRequestMessage request = CreateRequest(url, null, api: _definition.Format == SourceFormat.Json, method: method);
+                using HttpResponseMessage response = await ClientFor(url).SendAsync(request, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    ISourceNode root = SourceContent.Parse(await response.Content.ReadAsStringAsync(ct), _definition.Format);
+                    return new FetchedPage(root, response.RequestMessage?.RequestUri ?? url);
+                }
+
+                if (lastAttempt || response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+                {
+                    ExtensionLog.Logger.LogWarning("{Source}: {Url} answered with HTTP {Status}.", Name, url, (int)response.StatusCode);
+                    return null;
+                }
             }
-            ISourceNode root = SourceContent.Parse(await response.Content.ReadAsStringAsync(ct), _definition.Format);
-            return new FetchedPage(root, response.RequestMessage?.RequestUri ?? url);
-        }
-        catch (Exception e) when (!ct.IsCancellationRequested)
-        {
-            ExtensionLog.Logger.LogWarning(e, "{Source}: loading {Url} failed.", Name, url);
-            return null;
+            catch (Exception e) when (!ct.IsCancellationRequested)
+            {
+                if (lastAttempt || e is not HttpRequestException)
+                {
+                    ExtensionLog.Logger.LogWarning(e, "{Source}: loading {Url} failed.", Name, url);
+                    return null;
+                }
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(attempt), ct);
         }
     }
 

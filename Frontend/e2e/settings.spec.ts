@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, screenshot, test, toasts, visit } from './test';
 
 test('shows the behavior settings', async ({ page }) => {
@@ -71,39 +72,72 @@ test('does not offer to change a chapter naming scheme set by the environment', 
     await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
 });
 
-test('reports a notification extension that cannot be added', async ({ page }) => {
-    // the server answers 400 when the test notification cannot be delivered
-    await page.route('**/api/notifications/extensions/apprise', (route) => route.fulfill({ status: 400 }));
+/** Answers the request that adds a notification extension, the list of extensions stays with mockApi.ts. */
+const answerAddExtension = (page: Page, response: { status?: number; json?: object }) =>
+    page.route('**/api/notifications/extensions', (route) =>
+        route.request().method() === 'PUT' ? route.fulfill(response) : route.fallback(),
+    );
+
+async function openExtensionForm(page: Page) {
     await visit(page, '/settings');
     await page.getByRole('tab', { name: 'Notifications' }).click();
     await page.getByRole('button', { name: 'Add extension' }).click();
-    await page.getByRole('tabpanel', { name: 'Apprise' }).getByLabel('Name', { exact: true }).fill('Unreachable');
+}
+
+test('reports a notification extension that cannot be added', async ({ page }) => {
+    // the server answers 400 when the test notification cannot be delivered
+    await answerAddExtension(page, { status: 400 });
+    await openExtensionForm(page);
+    await page.getByLabel('Name', { exact: true }).fill('Unreachable');
     await page.getByLabel('Service Url').fill('ntfy://does-not-exist/topic');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(toasts(page).filter({ hasText: 'Failed adding extension!' })).toBeVisible();
 });
 
 test('adds a notification extension from the fields of a service', async ({ page }) => {
-    await page.route('**/api/notifications/extensions/apprise', (route) => route.fulfill({ json: {} }));
-    await visit(page, '/settings');
-    await page.getByRole('tab', { name: 'Notifications' }).click();
-    await page.getByRole('button', { name: 'Add extension' }).click();
-    // the other tabs have fields of the same names, they are only hidden
-    const form = page.getByRole('tabpanel', { name: 'Apprise' });
-    await form.getByLabel('Name', { exact: true }).fill('Phone');
-    await form.getByLabel('Service', { exact: true }).click();
+    await answerAddExtension(page, { json: {} });
+    await openExtensionForm(page);
+    const add = page.getByRole('button', { name: 'Add', exact: true });
+    await page.getByLabel('Name', { exact: true }).fill('Phone');
+    await page.getByLabel('Service', { exact: true }).click();
     await page.getByRole('option', { name: 'Gotify' }).click();
-    await form.getByLabel('Hostname').fill('https://gotify.example.com/');
-    await expect(form.getByText('Some values are still missing')).toBeVisible();
-    await form.getByLabel('Token').fill('AbC123');
-    // looking at another tab must not throw away what was filled in
-    await page.getByRole('tab', { name: 'Discord' }).click();
-    await page.getByRole('tab', { name: 'Apprise' }).click();
+    await page.getByLabel('Hostname').fill('https://gotify.example.com/');
+    await expect(page.getByText('Some values are still missing')).toBeVisible();
+    await expect(add).toBeDisabled();
+    await page.getByLabel('Token').fill('AbC123');
 
     const request = page.waitForRequest((r) => r.method() === 'PUT');
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await add.click();
     expect((await request).postDataJSON()).toMatchObject({ name: 'Phone', serviceUrl: 'gotifys://gotify.example.com/AbC123' });
     await expect(toasts(page).filter({ hasText: 'Added extension.' })).toBeVisible();
+});
+
+test('shows which section of the notification form is on screen', async ({ page }) => {
+    // so low that the form does not fit, however it is scrolled
+    await page.setViewportSize({ width: 1920, height: 300 });
+    await openExtensionForm(page);
+    await page.getByLabel('Service', { exact: true }).click();
+    await page.getByRole('option', { name: 'Gotify' }).click();
+    await page.getByLabel('Token').fill('AbC123');
+    const section = (name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true });
+    const active = /(^|\s)text-primary(\s|$)/;
+
+    await page.getByRole('heading', { name: 'Name' }).scrollIntoViewIfNeeded();
+    await expect(section('Name')).toHaveClass(active);
+
+    await section('Parameters').click();
+    await expect(page.getByRole('heading', { name: 'Parameters' })).toBeInViewport();
+    await expect(section('Parameters')).toHaveClass(active);
+    await expect(section('Name')).not.toHaveClass(active);
+    await expect(section('Service')).not.toHaveClass(active);
+    // the link only scrolls, what was filled in stays
+    await expect(page.getByLabel('Token')).toHaveValue('AbC123');
+
+    // further down no heading is on screen, the section still is
+    await page.getByRole('link', { name: 'How to get these values' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('heading', { name: 'Parameters' })).not.toBeInViewport();
+    await expect(section('Parameters')).toHaveClass(active);
+    await expect(section('Name')).not.toHaveClass(active);
 });
 
 test('adds a custom source from an example', async ({ page, api }) => {

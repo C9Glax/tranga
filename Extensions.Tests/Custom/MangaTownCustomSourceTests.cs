@@ -2,6 +2,7 @@ using Common.Datatypes;
 using Common.Helpers;
 using Extensions.Custom;
 using Extensions.Data;
+using Extensions.Tests.Helpers;
 
 namespace Extensions.Tests.Custom;
 
@@ -9,6 +10,7 @@ namespace Extensions.Tests.Custom;
 /// The MangaTown example definition (a port of the keiyoushi <c>mangatown</c> extension) run against the real
 /// website. Exercises a chapter list on the series page, chapter numbers taken from the URL, and chapters that are
 /// spread over one HTML page per image, end to end including the image CDN that requires a Referer.
+/// MangaTown now and then answers with a server error, a test that runs into that is skipped.
 /// </summary>
 public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDisposable
 {
@@ -18,7 +20,13 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
         SelectorDownloaderJson.MangaTownExample() with { Id = Guid.NewGuid() },
         new SelectorDownloaderOptions(AllowPrivateHosts: false, FlareSolverrUrl: null));
 
+    private readonly TestOutputLogger _log = new();
+
+    public MangaTownCustomSourceTests() => ExtensionLog.Logger = _log;
+
     public void Dispose() => _extension.Dispose();
+
+    private void SkipIfTheSiteFailed() => Assert.SkipWhen(_log.SawServerError, "MangaTown answered with a server error.");
 
     [Fact]
     public void ExampleDefinitionIsValid() =>
@@ -29,6 +37,7 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
     {
         List<MangaInfo>? result = await _extension.SearchDownload(new SearchQuery { Title = "family wedding", Language = "en" }, ct);
 
+        SkipIfTheSiteFailed();
         Assert.NotNull(result);
         MangaInfo manga = Assert.Single(result, m => m.Url == SeriesUrl);
         Assert.Equal("Naruto dj - Family Wedding", manga.Title);
@@ -44,6 +53,7 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
 
         TrangaImage? cover = await _extension.GetCover(manga, ct);
 
+        SkipIfTheSiteFailed();
         Assert.NotNull(cover);
         await cover.ToJpeg(ct); // an image, not an error page
         Assert.True(cover.Length > 0);
@@ -56,6 +66,7 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
 
         List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
 
+        SkipIfTheSiteFailed();
         Assert.NotNull(chapters);
         ChapterInfo chapter = Assert.Single(chapters);
         Assert.Equal("1", chapter.Number);
@@ -68,12 +79,14 @@ public sealed class MangaTownCustomSourceTests : Common.Tests.TrangaTest, IDispo
     {
         MangaInfo manga = new(_extension.Identifier, "Naruto dj - Family Wedding", SeriesUrl, SeriesUrl, new TrangaImage());
         List<ChapterInfo>? chapters = await _extension.GetChapters(manga, "en"!, ct);
+        SkipIfTheSiteFailed();
         Assert.NotNull(chapters);
 
         // The chapter has two pages, each on its own HTML page. GetChapterImages re-encodes every page, so anything
         // that is not an image (for example the CDN's 403 page for a missing Referer) makes it return null.
         List<ChapterImage>? images = await ((IDownloadExtension)_extension).GetChapterImages(chapters.Single(), ct);
 
+        SkipIfTheSiteFailed();
         Assert.NotNull(images);
         Assert.Equal(2, images.Count);
         Assert.Equal([0, 1], images.Select(i => i.order));

@@ -64,39 +64,6 @@
         }
       }
     },
-    "/notifications/extensions/apprise": {
-      "put": {
-        "tags": [
-          "Notifications"
-        ],
-        "summary": "Add an Apprise notification extension.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestAppriseServiceUrl"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationExtension"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
     "/notifications/extensions/apprise/services": {
       "get": {
         "tags": [
@@ -116,138 +83,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/notifications/extensions/discord": {
-      "put": {
-        "tags": [
-          "Notifications"
-        ],
-        "summary": "Add a Discord notification extension.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestDiscord"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationExtension"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/notifications/extensions/gotify": {
-      "put": {
-        "tags": [
-          "Notifications"
-        ],
-        "summary": "Add a Gotify notification extension.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestGotify"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationExtension"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/notifications/extensions/ntfysh": {
-      "put": {
-        "tags": [
-          "Notifications"
-        ],
-        "summary": "Add a NtfySh notification extension.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestNtfySh"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationExtension"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/notifications/extensions/telegram": {
-      "put": {
-        "tags": [
-          "Notifications"
-        ],
-        "summary": "Add a Telegram notification extension.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestTelegram"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotificationExtension"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
           }
         }
       }
@@ -502,138 +337,20 @@
       },
       "NotificationExtensionType": {
         "enum": [
-          "Apprise",
-          "Discord",
-          "Gotify",
-          "NtfySh",
-          "Telegram"
+          "Apprise"
         ]
       },
       "PutExtensionRequest": {
+        "required": [
+          "name",
+          "serviceUrl"
+        ],
         "type": "object",
         "properties": {
           "name": {
             "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestAppriseServiceUrl": {
-        "required": [
-          "serviceUrl",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
+          },
           "serviceUrl": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestDiscord": {
-        "required": [
-          "webhookId",
-          "webhookToken",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "webhookId": {
-            "type": "string"
-          },
-          "webhookToken": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestGotify": {
-        "required": [
-          "host",
-          "port",
-          "appToken",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "appToken": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestNtfySh": {
-        "required": [
-          "host",
-          "port",
-          "topic",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "host": {
-            "type": "string"
-          },
-          "port": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "topic": {
-            "type": "string"
-          },
-          "user": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "password": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestTelegram": {
-        "required": [
-          "token",
-          "chatId",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
-          },
-          "chatId": {
-            "type": "string"
-          },
-          "name": {
             "type": "string"
           }
         }

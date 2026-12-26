@@ -18,6 +18,7 @@ internal sealed class FixtureSite : IDisposable
 
     private readonly HttpListener _listener = new();
     private readonly Dictionary<string, Response> _routes = new();
+    private readonly Dictionary<string, HttpStatusCode> _failOnce = new();
     private readonly List<ReceivedRequest> _requests = [];
 
     /// <summary>Root URL without trailing slash, e.g. <c>http://localhost:5555</c></summary>
@@ -53,6 +54,14 @@ internal sealed class FixtureSite : IDisposable
 
     public FixtureSite Html(string pathAndQuery, string html) => Map(pathAndQuery, new Response(html));
 
+    /// <summary>Answers the next request for <paramref name="pathAndQuery"/> with <paramref name="status"/>, later ones as mapped.</summary>
+    public FixtureSite FailOnce(string pathAndQuery, HttpStatusCode status)
+    {
+        lock (_routes)
+            _failOnce[pathAndQuery] = status;
+        return this;
+    }
+
     private async Task Serve()
     {
         try
@@ -67,7 +76,12 @@ internal sealed class FixtureSite : IDisposable
 
                 Response? response;
                 lock (_routes)
-                    _routes.TryGetValue(context.Request.Url!.PathAndQuery, out response);
+                {
+                    if (_failOnce.Remove(context.Request.Url!.PathAndQuery, out HttpStatusCode failure))
+                        response = new Response("", Status: failure);
+                    else
+                        _routes.TryGetValue(context.Request.Url!.PathAndQuery, out response);
+                }
 
                 if (response is null)
                     context.Response.StatusCode = (int)HttpStatusCode.NotFound;

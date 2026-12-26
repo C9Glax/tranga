@@ -15,9 +15,5 @@ public interface INotificationExtension
 
 public enum NotificationExtensionType
 {
-    Apprise,
-    Discord,
-    Gotify,
-    NtfySh,
-    Telegram
+    Apprise
 }

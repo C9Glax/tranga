@@ -717,26 +717,9 @@ export type ServicesNotificationsGitInfoResponse = {
 
 export type ServicesNotificationsNotificationExtension = { id: string; name: string; type: ServicesNotificationsNotificationExtensionType };
 
-export type ServicesNotificationsNotificationExtensionType = 'Apprise' | 'Discord' | 'Gotify' | 'NtfySh' | 'Telegram';
+export type ServicesNotificationsNotificationExtensionType = 'Apprise';
 
-export type ServicesNotificationsPutExtensionRequest = { name?: string };
-
-export type ServicesNotificationsPutExtensionRequestAppriseServiceUrl = { serviceUrl: string; name: string };
-
-export type ServicesNotificationsPutExtensionRequestDiscord = { webhookId: string; webhookToken: string; name: string };
-
-export type ServicesNotificationsPutExtensionRequestGotify = { host: string; port: number | string; appToken: string; name: string };
-
-export type ServicesNotificationsPutExtensionRequestNtfySh = {
-    host: string;
-    port: number | string;
-    topic: string;
-    user?: null | string;
-    password?: null | string;
-    name: string;
-};
-
-export type ServicesNotificationsPutExtensionRequestTelegram = { token: string; chatId: string; name: string };
+export type ServicesNotificationsPutExtensionRequest = { name: string; serviceUrl: string };
 
 export type ServicesLibrariesAddKavitaLibraryRequest = { name: string; baseUrl: string; apiKey: string; kavitaLibraryId: string };
 
@@ -1905,30 +1888,6 @@ export type PutNotificationsExtensionsResponses = {
 
 export type PutNotificationsExtensionsResponse = PutNotificationsExtensionsResponses[keyof PutNotificationsExtensionsResponses];
 
-export type PutNotificationsExtensionsAppriseData = {
-    body: ServicesNotificationsPutExtensionRequestAppriseServiceUrl;
-    path?: never;
-    query?: never;
-    url: '/notifications/extensions/apprise';
-};
-
-export type PutNotificationsExtensionsAppriseErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-};
-
-export type PutNotificationsExtensionsAppriseResponses = {
-    /**
-     * OK
-     */
-    200: ServicesNotificationsNotificationExtension;
-};
-
-export type PutNotificationsExtensionsAppriseResponse =
-    PutNotificationsExtensionsAppriseResponses[keyof PutNotificationsExtensionsAppriseResponses];
-
 export type GetNotificationsExtensionsAppriseServicesData = {
     body?: never;
     path?: never;
@@ -1945,102 +1904,6 @@ export type GetNotificationsExtensionsAppriseServicesResponses = {
 
 export type GetNotificationsExtensionsAppriseServicesResponse =
     GetNotificationsExtensionsAppriseServicesResponses[keyof GetNotificationsExtensionsAppriseServicesResponses];
-
-export type PutNotificationsExtensionsDiscordData = {
-    body: ServicesNotificationsPutExtensionRequestDiscord;
-    path?: never;
-    query?: never;
-    url: '/notifications/extensions/discord';
-};
-
-export type PutNotificationsExtensionsDiscordErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-};
-
-export type PutNotificationsExtensionsDiscordResponses = {
-    /**
-     * OK
-     */
-    200: ServicesNotificationsNotificationExtension;
-};
-
-export type PutNotificationsExtensionsDiscordResponse =
-    PutNotificationsExtensionsDiscordResponses[keyof PutNotificationsExtensionsDiscordResponses];
-
-export type PutNotificationsExtensionsGotifyData = {
-    body: ServicesNotificationsPutExtensionRequestGotify;
-    path?: never;
-    query?: never;
-    url: '/notifications/extensions/gotify';
-};
-
-export type PutNotificationsExtensionsGotifyErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-};
-
-export type PutNotificationsExtensionsGotifyResponses = {
-    /**
-     * OK
-     */
-    200: ServicesNotificationsNotificationExtension;
-};
-
-export type PutNotificationsExtensionsGotifyResponse =
-    PutNotificationsExtensionsGotifyResponses[keyof PutNotificationsExtensionsGotifyResponses];
-
-export type PutNotificationsExtensionsNtfyshData = {
-    body: ServicesNotificationsPutExtensionRequestNtfySh;
-    path?: never;
-    query?: never;
-    url: '/notifications/extensions/ntfysh';
-};
-
-export type PutNotificationsExtensionsNtfyshErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-};
-
-export type PutNotificationsExtensionsNtfyshResponses = {
-    /**
-     * OK
-     */
-    200: ServicesNotificationsNotificationExtension;
-};
-
-export type PutNotificationsExtensionsNtfyshResponse =
-    PutNotificationsExtensionsNtfyshResponses[keyof PutNotificationsExtensionsNtfyshResponses];
-
-export type PutNotificationsExtensionsTelegramData = {
-    body: ServicesNotificationsPutExtensionRequestTelegram;
-    path?: never;
-    query?: never;
-    url: '/notifications/extensions/telegram';
-};
-
-export type PutNotificationsExtensionsTelegramErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-};
-
-export type PutNotificationsExtensionsTelegramResponses = {
-    /**
-     * OK
-     */
-    200: ServicesNotificationsNotificationExtension;
-};
-
-export type PutNotificationsExtensionsTelegramResponse =
-    PutNotificationsExtensionsTelegramResponses[keyof PutNotificationsExtensionsTelegramResponses];
 
 export type DeleteNotificationsExtensionsByExtensionIdData = {
     body?: never;
