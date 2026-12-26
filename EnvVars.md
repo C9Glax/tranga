@@ -15,7 +15,7 @@ but not passed through by the shipped compose file.
 | APPRISE_URL | `APPRISE_URL` | `http://apprise:8000` | [apprise-api](https://github.com/caronc/apprise-api) instance sending notifications. Compose bundles one |
 | MAL_CLIENT_ID | `MALCLIENTID` | unset | MyAnimeList client ID from [myanimelist.net/apiconfig](https://myanimelist.net/apiconfig) (App Type "other", any redirect URL). Without it MyAnimeList is not offered |
 | ALLOW_PRIVATE_SOURCE_HOSTS | `ALLOWPRIVATESOURCEHOSTS` | `false` | Lets custom sources reach loopback, LAN and link-local addresses, which anyone with access to the UI can then use |
-| UseAuth | `USEAUTH` | `false` | Require a login or API key on every request except health checks, API docs, `/auth/status`, `/auth/setup` and `/auth/login`. The frontend asks for an admin password on first use. An empty value is an error |
+| UseAuth | `USEAUTH` | `false` | Require a login or API key on every request except health checks, API docs, `/auth/status`, `/auth/setup` and `/auth/login`. The frontend asks for an admin password on first use |
 | AUTH_SIGNING_KEY | `AUTHSIGNINGKEY` | unset | Signs login tokens. Required with `UseAuth`, same value for every service. Changing it ends all login sessions; API keys keep working |
 | POSTGRES_USER | `POSTGRESUSER` | `postgres` | Database user |
 | POSTGRES_PASSWORD | `POSTGRESPASSWORD` | `postgres` | Database password |

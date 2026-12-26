@@ -13,4 +13,21 @@ public class EnvVarsTests
     {
         Assert.Equal(1, EnvVars.WorkersMin);
     }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    public void ParseUseAuth_UnsetEmptyOrBoolean_ReturnsValue(string? value, bool expected)
+    {
+        Assert.Equal(expected, EnvVars.ParseUseAuth(value));
+    }
+
+    [Fact]
+    public void ParseUseAuth_Typo_Throws()
+    {
+        Assert.Throws<FormatException>(() => EnvVars.ParseUseAuth("ture"));
+    }
 }

@@ -79,8 +79,7 @@ Click a screenshot to see it in full size.
 ## Install
 
 Put [docker-compose.yaml](Tranga.AppHost/aspire-output/docker-compose.yaml) and
-[.env](Tranga.AppHost/aspire-output/.env) into one directory. Set `USEAUTH` in `.env` to `true` or `false` (it ships
-empty, which the services cannot parse; `true` also needs [`AUTHSIGNINGKEY`](EnvVars.md)), then run:
+[.env](Tranga.AppHost/aspire-output/.env) into one directory and run:
 
 ```bash
 docker compose up -d
