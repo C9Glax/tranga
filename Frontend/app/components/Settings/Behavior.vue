@@ -14,6 +14,13 @@
                     :description="$t('settings.behavior.allowNsfw.description')"
                     @update:model-value="setAllowNsfw" />
             </UTooltip>
+
+            <URadioGroup
+                v-model="nsfwCoverMode"
+                :legend="$t('settings.appearance.nsfwCovers.legend')"
+                :items="nsfwCoverOptions"
+                value-key="value"
+                class="mt-4" />
         </UCard>
 
         <UCard>
@@ -66,6 +73,7 @@
 </template>
 
 <script setup lang="ts">
+import type { RadioGroupItem } from '@nuxt/ui';
 import type { ServicesMangaBehaviorSettings } from '~/api/tranga';
 import { ApiKeys } from '~/composables/ApiKeys';
 import { FetchError } from 'ofetch';
@@ -76,6 +84,26 @@ const toast = useToast();
 const { data: settings, refresh } = useTranga<ServicesMangaBehaviorSettings>('/mangas/settings/behavior', {
     key: ApiKeys.BehaviorSettings,
 });
+
+const nsfwCoverMode = useNsfwCoverMode();
+
+const nsfwCoverOptions = computed((): (RadioGroupItem & { value: NsfwCoverMode })[] => [
+    {
+        value: 'show',
+        label: t('settings.appearance.nsfwCovers.show.label'),
+        description: t('settings.appearance.nsfwCovers.show.description'),
+    },
+    {
+        value: 'click',
+        label: t('settings.appearance.nsfwCovers.click.label'),
+        description: t('settings.appearance.nsfwCovers.click.description'),
+    },
+    {
+        value: 'hide',
+        label: t('settings.appearance.nsfwCovers.hide.label'),
+        description: t('settings.appearance.nsfwCovers.hide.description'),
+    },
+]);
 
 const saving = ref(false);
 

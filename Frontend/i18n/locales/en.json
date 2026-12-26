@@ -61,8 +61,7 @@
     "settings": {
         "appearance": {
             "language": {
-                "title": "Language",
-                "legend": "Which language should Tranga be displayed in?"
+                "title": "Language"
             },
             "nsfwCovers": {
                 "title": "NSFW covers",
@@ -84,7 +83,6 @@
         "tabs": {
             "notifications": "Notifications",
             "libraries": "Libraries",
-            "appearance": "Appearance",
             "behavior": "Behavior",
             "security": "Security",
             "debug": "Debug"

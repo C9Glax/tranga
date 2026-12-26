@@ -51,8 +51,8 @@ Click a screenshot to see it in full size.
       <b>Sources</b>
     </td>
     <td align="center">
-      <a href="Screenshots/settings-appearance.png"><img src="Screenshots/settings-appearance.png" width="400" alt="settings: appearance"/></a><br/>
-      <b>Appearance</b>
+      <a href="Screenshots/settings-behavior.png"><img src="Screenshots/settings-behavior.png" width="400" alt="settings: behavior"/></a><br/>
+      <b>Behavior</b>
     </td>
   </tr>
 </table>
