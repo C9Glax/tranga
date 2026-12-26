@@ -1,111 +1,17 @@
-<span id="readme-top"></span>
-<div align="center">
+# Tranga
 
-  <h1 align="center">Tranga</h1>
-  <p align="center">
-    Automatic Manga and Metadata downloader 
-  </p>
-
-![GitHub License](https://img.shields.io/github/license/C9glax/tranga)
-[![Translation status](https://img.shields.io/weblate/progress/tranga?server=https%3A%2F%2Fhosted.weblate.org)](https://hosted.weblate.org/projects/tranga/)
-
-  <table>
-    <tr>
-      <th><img alt="GitHub branch check runs" src="https://img.shields.io/github/check-runs/c9glax/tranga/main?label=main"></th>
-      <td><img alt="Last Run" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fc9glax%2Ftranga%2Factions%2Fworkflows%2Fdocker-image-main.yml%2Fruns%3Fper_page%3D1&query=workflow_runs%5B0%5D.created_at&label=Last%20Run"></td>
-    </tr>
-  </table>
-
-</div>
+Automatic manga and metadata downloader.
 
 ## Features
 
-- [x] Monitor providers for new chapters and download new ones
-- [x] Enrich Manga and chapters with Metadata from third-party websites
-- [x] Flaresolverr support
-- [x] Notifications
-  - Using [Apprise](https://github.com/caronc/apprise), through the bundled [apprise-api](https://github.com/caronc/apprise-api)
-    - Gotify
-    - Telegram
-    - Discord
-    - Ntfy.sh
-    - ...
-- [x] Library support using [Komga](https://komga.org/) and [Kavita](https://www.kavitareader.com/)
-  - Sync Metadata
-  - Scan chapters
-  - Sync Cover images
-- [x] Modular download sources (built in: [MangaDex](https://api.mangadex.org/docs/) and [MANGA Plus](https://mangaplus.shueisha.co.jp))
-- [x] Custom download sources: add a website with CSS/XPath selectors, no code needed (see [Custom sources](#custom-sources))
-
-#### TODO LIST
-
-- [ ] Unified webpage scraper ([Common/Helpers/RequestClient.cs](Common/Helpers/RequestClient.cs))
-- [ ] Existing chapter mapping (`Services.Manga`)
-
-## Getting started
-
-- [docker-compose.yaml](Tranga.AppHost/aspire-output/docker-compose.yaml)
-You probably do not want to modify this. Use the [`.env`](Tranga.AppHost/aspire-output/.env) file for configuration.
-- [.env](Tranga.AppHost/aspire-output/.env)
-  - [Environment variable documentation](EnvVars.md)
-
-### Custom sources
-
-Websites that are not built in can be added under **Settings → Sources → Add custom source**, without writing any code. The
-form explains every step and lets you try it against the real website before you save.
-
-A custom source works by scraping: Tranga fetches a web page (the search results, the chapter list of a series, the page of a
-chapter) and picks the data it needs out of the HTML with path matching, i.e. CSS selectors or XPath expressions, optionally
-refined with a regular expression. Websites whose pages are empty until JavaScript has loaded the content work too: there the
-source reads the JSON of the website's API, with paths (`data`, `manga.title`) in place of selectors. Searching, finding the
-cover on the page of a series (for a series that is added by pasting its link, which has no search result), listing the
-chapters and finding the page images are separate steps, each with its own page and selectors. A source is a small JSON
-document, so it can be shared.
-
-Examples to start from (they can also be loaded with **Start from an example** in the form), each mirroring the
-[keiyoushi](https://github.com/keiyoushi/extensions-source) extension of the same website:
-
-- [WeebCentral](Extensions/Custom/Examples/weebcentral.json)
-- [MangaTown](Extensions/Custom/Examples/mangatown.json)
-- [Manga.uno](Extensions/Custom/Examples/mangauno.json) (a JSON API)
-
-A [prompt for AI agents](Extensions/Custom/Examples/agent-prompt.md) lets one write the definition of a website for you
-(the form links to it as well).
-
-Good to know:
-
-- The data has to be in what the server sends: the HTML of a page, or the JSON of the API a page loads its content from.
-  JavaScript is never run (FlareSolverr only helps with Cloudflare challenges).
-- For safety, custom sources may only reach public websites: loopback, LAN and link-local addresses are refused. Set
-  `ALLOW_PRIVATE_SOURCE_HOSTS=true` ([EnvVars.md](EnvVars.md)) for a source on your own network.
-
-### Adding a Komga library
-
-When adding a Komga library, the "Library Root Path" must be the path *inside the Komga container*
-where Tranga's `Mangas` volume is mounted — not the path on the host, and not the path inside Tranga's own containers.
-Mount that same volume into your Komga container and point the field at wherever you mounted it
-(defaults to `/tranga` if left blank).
-
-### Adding a Kavita library
-
-Kavita libraries are created in Kavita itself: add a library there whose folder is Tranga's `Mangas` volume
-(mounted into your Kavita container). In Tranga, pick **Kavita** as the library type, enter your server's base URL and an
-**Auth Key** (Kavita: User Settings → Manage Auth Keys; Kavita 0.9.x or newer), click **Test Connection**, then choose the
-Kavita library to bind to. Tranga triggers a Kavita library scan whenever chapters are downloaded or deleted.
-Kavita reads series metadata from the `ComicInfo.xml` Tranga writes into each chapter, so Tranga does not push metadata or covers to Kavita.
-
-### Resetting the admin password
-
-If `UseAuth` is enabled and you've forgotten the admin password, or the account is locked out after too many failed logins,
-run the `reset-password` tool shipped inside the auth container:
-
-```bash
-docker exec -it <auth-container> /app/reset-password
-```
-
-It prompts for a new password (input hidden, entered twice to confirm) and clears any active lockout.
-Leaving the prompt empty removes the password entirely, putting the deployment back into first-run setup —
-the login page will show the setup screen again on next load.
+- Watches sources for new chapters and downloads them
+- Fills in manga and chapter metadata from third-party websites
+- [MangaDex](https://mangadex.org) and [MANGA Plus](https://mangaplus.shueisha.co.jp) built in
+- [Custom sources](docs/setup.md#custom-sources): add a website with CSS/XPath selectors, no code needed
+- Notifications through [Apprise](https://github.com/caronc/apprise): Gotify, Telegram, Discord, ntfy.sh and more
+- [Komga](https://komga.org/) and [Kavita](https://www.kavitareader.com/) libraries: scans chapters, and syncs metadata
+  and covers to Komga
+- [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) support
 
 ## Screenshots
 
@@ -153,8 +59,6 @@ Click a screenshot to see it in full size.
 
 ### Adding a custom source
 
-The steps of adding a [custom source](#custom-sources):
-
 <table>
   <tr>
     <td align="center">
@@ -171,6 +75,26 @@ The steps of adding a [custom source](#custom-sources):
     </td>
   </tr>
 </table>
+
+## Install
+
+Put [docker-compose.yaml](Tranga.AppHost/aspire-output/docker-compose.yaml) and
+[.env](Tranga.AppHost/aspire-output/.env) into one directory. Set `USEAUTH` in `.env` to `true` or `false` (it ships
+empty, which the services cannot parse; `true` also needs [`AUTHSIGNINGKEY`](EnvVars.md)), then run:
+
+```bash
+docker compose up -d
+```
+
+Open <http://localhost:5000>. Change settings in `.env`, not in the compose file.
+
+## Documentation
+
+- [Setup](docs/setup.md): libraries, custom sources, password reset
+- [Configuration](EnvVars.md): environment variables
+- [Translating](Frontend/TRANSLATING.md), on [Weblate](https://hosted.weblate.org/projects/tranga/)
+
+Pull requests are welcome, see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Built With
 
@@ -194,7 +118,9 @@ The steps of adding a [custom source](#custom-sources):
   - [TailwindCSS](https://tailwindcss.com/)
   - [Lucide Icons](https://lucide.dev/)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## License
+
+[GNU GPLv3](LICENSE)
 
 ## Star History
 
@@ -205,54 +131,3 @@ The steps of adding a [custom source](#custom-sources):
    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=c9glax/tranga&type=Date" />
  </picture>
 </a>
-
-### Prerequisits
-
-[.NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-
-### Running locally with Aspire
-
-Tranga uses [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/aspire/) ([Tranga.AppHost/AppHost.cs](Tranga.AppHost/AppHost.cs)) to
-orchestrate the full stack (Postgres, RabbitMQ, all services, the frontend and the YARP gateway) for local development:
-
-```bash
-dotnet run --project Tranga.AppHost/Tranga.AppHost.csproj
-```
-
-This starts everything and opens the Aspire dashboard, from which you can inspect logs, traces and each resource's state.
-
-### Publishing (regenerating docker-compose.yaml)
-
-[docker-compose.yaml](Tranga.AppHost/aspire-output/docker-compose.yaml) is generated from `AppHost.cs` — don't hand-edit it.
-Regenerate it with:
-
-```bash
-dotnet run --project Tranga.AppHost/Tranga.AppHost.csproj -- --operation publish --step publish --output-path aspire-output
-```
-
-This only writes `docker-compose.yaml` and `.env` (a relative output path is relative to the AppHost project). It does
-not build the service images, which CI publishes, so no [SixLabors ImageSharp](https://sixlabors.com/pricing/) license is
-needed either. Parameters that are new since the last run are added to `.env` with an empty value.
-
-> Don't use the older `--publisher docker-compose` form: with Aspire 13 it prepares the compose deployment targets twice
-> and fails with `Sequence contains more than one matching element` (while still exiting with code 0 and leaving both files
-> untouched, so check `git diff Tranga.AppHost/aspire-output` after regenerating).
-
-<!-- CONTRIBUTING -->
-## Contributing
-
-If you want to contribute, please feel free to fork and create a Pull-Request!
-
-Please read [CONTRIBUTING](CONTRIBUTING.md)
-
-The frontend can be translated on [Weblate](https://hosted.weblate.org/projects/tranga/), see [Frontend/TRANSLATING.md](Frontend/TRANSLATING.md).
-
-## License
-
-Distributed under the GNU GPLv3 License. See [LICENSE](https://github.com/C9Glax/tranga/blob/main/LICENSE) for more information.
-
-## Acknowledgments
-
-* [Choose an Open Source License](https://choosealicense.com)
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template/tree/master)
-* [Shields.io](https://shields.io/)
