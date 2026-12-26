@@ -22,6 +22,12 @@ public struct EnvVars
     public static readonly string AppriseUrl = Environment.GetEnvironmentVariable("APPRISE_URL") is { Length: > 0 } appriseUrl ? appriseUrl : "http://apprise:8000";
     public static readonly bool AllowPrivateSourceHosts = Environment.GetEnvironmentVariable("ALLOW_PRIVATE_SOURCE_HOSTS") is { } allowPrivate && bool.TryParse(allowPrivate, out bool allowed) && allowed;
     public static readonly string? MAL_CLIENT_ID = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MAL_CLIENT_ID")) ? null : Environment.GetEnvironmentVariable("MAL_CLIENT_ID");
-    public static readonly bool UseAuth =Environment.GetEnvironmentVariable("UseAuth") is { } useAuth && bool.Parse(useAuth);
+    public static readonly bool UseAuth = ParseUseAuth(Environment.GetEnvironmentVariable("UseAuth"));
     public static readonly string? AuthSigningKey = Environment.GetEnvironmentVariable("AUTH_SIGNING_KEY");
+
+    /// <summary>
+    /// <see langword="false"/> when unset or empty, as the shipped .env leaves it. Anything else has to be <c>true</c> or
+    /// <c>false</c>: a typo must not silently turn authentication off.
+    /// </summary>
+    public static bool ParseUseAuth(string? value) => !string.IsNullOrEmpty(value) && bool.Parse(value);
 }
