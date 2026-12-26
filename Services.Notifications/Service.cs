@@ -11,7 +11,7 @@ namespace Services.Notifications;
 
 /// <summary>
 /// Entry point for the Notifications service, which owns configured notification extensions
-/// (Naprise-based channels: Gotify, Telegram, Discord, Ntfy.sh) and dispatches notifications in reaction to Tranga events (e.g. chapter downloaded).
+/// (Apprise-based channels: Gotify, Telegram, Discord, Ntfy.sh) and dispatches notifications in reaction to Tranga events (e.g. chapter downloaded).
 /// </summary>
 public sealed class Service : Common.Services.Service
 {

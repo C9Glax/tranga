@@ -63,6 +63,20 @@ export async function mockApi(context: BrowserContext, origin: string) {
             api.createdSources.push(source);
             return source;
         },
+        'GET /notifications/extensions': () => [],
+        'GET /notifications/extensions/apprise/services': () => [
+            {
+                name: 'Gotify',
+                setupUrl: 'https://appriseit.com/services/gotify/',
+                schemas: ['gotifys', 'gotify'],
+                templates: ['{schema}://{host}/{token}', '{schema}://{host}:{port}/{token}'],
+                fields: [
+                    { key: 'host', name: 'Hostname', secret: false, listDelimiter: null, choices: null, hint: null },
+                    { key: 'port', name: 'Port', secret: false, listDelimiter: null, choices: null, hint: null },
+                    { key: 'token', name: 'Token', secret: true, listDelimiter: null, choices: null, hint: null },
+                ],
+            },
+        ],
         'GET /libraries': () => [],
         'GET /libraries/mappings/{id}': () => [],
         'GET /tasks': () => tasks,

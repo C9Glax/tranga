@@ -3,7 +3,7 @@ using Extensions;
 namespace Services.Notifications.Database;
 
 /// <summary>
-/// Base persisted record for a configured notification extension (e.g. Naprise-backed channels such as Gotify, Telegram, Discord, Ntfy.sh).
+/// Base persisted record for a configured notification extension (e.g. Apprise-backed channels such as Gotify, Telegram, Discord, Ntfy.sh).
 /// </summary>
 /// <param name="Name">The user-assigned display name of the extension instance.</param>
 /// <param name="Type">The notification channel type this extension represents.</param>

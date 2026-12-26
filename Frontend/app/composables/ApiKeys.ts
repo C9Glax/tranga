@@ -52,6 +52,8 @@ export namespace ApiKeys {
         export const Extensions = 'Notifications/Extensions';
 
         export const Extension = (id: string) => `/Notifications/Extensions/${id}`;
+
+        export const AppriseServices = 'Notifications/AppriseServices';
     }
 
     export namespace Auth {

@@ -22,7 +22,7 @@ public sealed class Endpoints : EndpointsBuilder
 internal static class EndpointHelpers
 {
     /// <summary>
-    /// Maps the CRUD endpoints for notification extensions: listing, generic/channel-specific creation (Naprise, Discord, Gotify, Ntfy.sh, Telegram), and deletion.
+    /// Maps the CRUD endpoints for notification extensions: listing, generic/channel-specific creation (Apprise, Discord, Gotify, Ntfy.sh, Telegram), and deletion.
     /// </summary>
     /// <param name="builder">The route group to map the endpoints onto.</param>
     internal static void MapExtensionsEndpoints(this RouteGroupBuilder builder)
@@ -33,8 +33,11 @@ internal static class EndpointHelpers
         builder.MapPut(string.Empty, PutExtensionEndpoint.Handle)
             .WithSummary("Add a notification extension.");
         
-        builder.MapPut("/naprise", PutExtensionNapriseEndpoint.Handle)
-            .WithSummary("Add a Naprise notification extension.");
+        builder.MapPut("/apprise", PutExtensionAppriseEndpoint.Handle)
+            .WithSummary("Add an Apprise notification extension.");
+
+        builder.MapGet("/apprise/services", GetAppriseServicesEndpoint.Handle)
+            .WithSummary("Get the services supported by Apprise.");
         
         builder.MapPut("/discord", PutExtensionDiscordEndpoint.Handle)
             .WithSummary("Add a Discord notification extension.");

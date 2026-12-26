@@ -14,7 +14,7 @@ public abstract class PutExtensionEndpoint
     /// <summary>
     /// Generic base handler for the <c>PUT /extensions</c> route. Since <see cref="PutExtensionRequest"/> is abstract
     /// and carries no channel-specific configuration, this always rejects the request; callers must use one of the
-    /// channel-specific endpoints (Naprise, Discord, Gotify, Ntfy.sh, Telegram) to actually create an extension.
+    /// channel-specific endpoints (Apprise, Discord, Gotify, Ntfy.sh, Telegram) to actually create an extension.
     /// </summary>
     /// <returns>The created extension</returns>
     /// <response code="200">The created extension</response>

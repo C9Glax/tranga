@@ -24,7 +24,7 @@
 - [x] Enrich Manga and chapters with Metadata from third-party websites
 - [x] Flaresolverr support
 - [x] Notifications
-  - Using [Naprise](https://github.com/Genteure/naprise)
+  - Using [Apprise](https://github.com/caronc/apprise), through the bundled [apprise-api](https://github.com/caronc/apprise-api)
     - Gotify
     - Telegram
     - Discord
@@ -182,7 +182,8 @@ The steps of adding a [custom source](#custom-sources):
 - [Sixlabors.ImageSharp](https://sixlabors.com/products/imagesharp/)
 - [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr)
   - [FlareSolverrSharp](https://github.com/FlareSolverr/FlareSolverrSharp)
-- [Naprise](https://github.com/Genteure/naprise)
+- [Apprise](https://github.com/caronc/apprise)
+  - [apprise-api](https://github.com/caronc/apprise-api)
 - [GitInfo](https://github.com/devlooped/GitInfo)
 - [Git-Describe](https://github.com/tvdstaaij/node-git-describe)
 - [xUnit](https://xunit.net/index.html?tabs=cs)

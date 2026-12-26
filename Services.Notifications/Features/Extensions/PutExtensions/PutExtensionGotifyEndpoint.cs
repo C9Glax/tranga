@@ -1,11 +1,9 @@
 using Extensions;
-using Extensions.Data;
-using Extensions.Extensions.NaprisExtensions;
+using Extensions.Extensions.AppriseExtensions;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Services.Notifications.Database;
 using Services.Notifications.Entities;
-using Services.Notifications.Helpers;
 
 namespace Services.Notifications.Features.Extensions.PutExtensions;
 
@@ -20,23 +18,8 @@ public abstract class PutExtensionGotifyEndpoint
     /// <returns>The created extension</returns>
     /// <response code="200">The created extension</response>
     /// <response code="400">Extension could not be created</response>
-    public static async Task<Results<Ok<NotificationExtension>, BadRequest>> Handle(NotificationsContext ctx, [FromBody]PutExtensionRequestGotify req, CancellationToken ct)
-    {
-        DbNotificationExtension extension = new DbNapriseExtension(req.Name, req.ServiceUrl);
-
-        await ctx.NotificationExtensions.AddAsync(extension, ct);
-        await ctx.SaveChangesAsync(ct);
-        
-        await extension.CreateNotificationExtension().SendNotification(new Notification("Tranga is here!", Text: "Tranga can now send you notifications!"), ct);
-
-        NotificationExtension result = new ()
-        {
-            Id = extension.Id,
-            Name = extension.Name,
-            Type = extension.Type
-        };
-        return TypedResults.Ok(result);
-    }
+    public static Task<Results<Ok<NotificationExtension>, BadRequest>> Handle(NotificationsContext ctx, [FromBody]PutExtensionRequestGotify req, ILogger<PutExtensionGotifyEndpoint> logger, CancellationToken ct) =>
+        PutExtensionAppriseEndpoint.Add(ctx, req, logger, ct);
 
     /// <summary>Request to add a Gotify notification extension.</summary>
     /// <param name="Name">The user-assigned display name for the new extension instance.</param>
@@ -44,7 +27,7 @@ public abstract class PutExtensionGotifyEndpoint
     /// <param name="Port">The Gotify server port.</param>
     /// <param name="AppToken">The Gotify application token used to authenticate when sending messages.</param>
     public record PutExtensionRequestGotify(string Name, string Host, int Port, string AppToken)
-        : PutExtensionNapriseEndpoint.PutExtensionRequestNaprise(Name, NotificationExtensionType.Gotify, Gotify.CreateServiceUrl(Host.StartsWith("https"), Host[(Host.IndexOf('/') + 2)..], Port, AppToken))
+        : PutExtensionAppriseEndpoint.PutExtensionRequestApprise(Name, NotificationExtensionType.Gotify, Gotify.CreateServiceUrl(Host.StartsWith("https"), Host[(Host.IndexOf('/') + 2)..], Port, AppToken))
     {
         /// <inheritdoc cref="Host" />
         public string Host { get; init; } = Host;

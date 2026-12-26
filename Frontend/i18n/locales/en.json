@@ -167,6 +167,13 @@
             "webhookId": "Webhook ID",
             "webhookToken": "Webhook Token",
             "chatId": "Chat ID",
+            "service": "Service",
+            "customUrl": "Custom URL",
+            "protocol": "Protocol",
+            "listHelp": "Separate several entries with commas.",
+            "incomplete": "Some values are still missing for this service.",
+            "setupGuide": "How to get these values",
+            "servicesUnavailable": "The list of services could not be loaded.",
             "toast": {
                 "addFailed": "Failed adding extension!",
                 "added": "Added extension.",

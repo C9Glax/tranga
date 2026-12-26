@@ -64,17 +64,17 @@
         }
       }
     },
-    "/notifications/extensions/naprise": {
+    "/notifications/extensions/apprise": {
       "put": {
         "tags": [
           "Notifications"
         ],
-        "summary": "Add a Naprise notification extension.",
+        "summary": "Add an Apprise notification extension.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PutExtensionRequestNapriseServiceUrl"
+                "$ref": "#/components/schemas/PutExtensionRequestAppriseServiceUrl"
               }
             }
           },
@@ -93,6 +93,29 @@
           },
           "400": {
             "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/notifications/extensions/apprise/services": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Get the services supported by Apprise.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppriseService"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -280,6 +303,101 @@
   },
   "components": {
     "schemas": {
+      "AppriseService": {
+        "required": [
+          "name",
+          "setupUrl",
+          "schemas",
+          "templates",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name of the service."
+          },
+          "setupUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Apprise's documentation on how to get the values of the fields."
+          },
+          "schemas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URL schemes of the service, the one to preselect first."
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Possible shapes of the service URL, with `{schema}` and one placeholder per field, e.g. `{schema}://{host}/{token}`."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppriseServiceField"
+            },
+            "description": "All values the templates ask for."
+          }
+        },
+        "description": "A service Apprise can send notifications to."
+      },
+      "AppriseServiceField": {
+        "required": [
+          "key",
+          "name",
+          "secret",
+          "listDelimiter",
+          "choices",
+          "hint"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Name of the placeholder in the templates."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the field."
+          },
+          "secret": {
+            "type": "boolean",
+            "description": "Whether the value is a credential."
+          },
+          "listDelimiter": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Set if several values can be entered, they are joined with this."
+          },
+          "choices": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Set if only these values are possible."
+          },
+          "hint": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What can be entered into a list, including the prefix of each kind of entry."
+          }
+        },
+        "description": "One value of a service URL."
+      },
       "GitInfoResponse": {
         "required": [
           "sha",
@@ -340,7 +458,7 @@
       },
       "NotificationExtensionType": {
         "enum": [
-          "Naprise",
+          "Apprise",
           "Discord",
           "Gotify",
           "NtfySh",
@@ -350,6 +468,21 @@
       "PutExtensionRequest": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PutExtensionRequestAppriseServiceUrl": {
+        "required": [
+          "serviceUrl",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "serviceUrl": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           }
@@ -395,21 +528,6 @@
             "format": "int32"
           },
           "appToken": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "PutExtensionRequestNapriseServiceUrl": {
-        "required": [
-          "serviceUrl",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "serviceUrl": {
             "type": "string"
           },
           "name": {

@@ -589,6 +589,62 @@ export type ServicesTasksWorker = {
 export type ServicesTasksWorkerStatus = 'Idle' | 'Busy' | 'Retiring';
 
 /**
+ * A service Apprise can send notifications to.
+ */
+export type ServicesNotificationsAppriseService = {
+    /**
+     * Display name of the service.
+     */
+    name: string;
+    /**
+     * Apprise's documentation on how to get the values of the fields.
+     */
+    setupUrl: null | string;
+    /**
+     * URL schemes of the service, the one to preselect first.
+     */
+    schemas: Array<string>;
+    /**
+     * Possible shapes of the service URL, with `{schema}` and one placeholder per field, e.g. `{schema}://{host}/{token}`.
+     */
+    templates: Array<string>;
+    /**
+     * All values the templates ask for.
+     */
+    fields: Array<ServicesNotificationsAppriseServiceField>;
+};
+
+/**
+ * One value of a service URL.
+ */
+export type ServicesNotificationsAppriseServiceField = {
+    /**
+     * Name of the placeholder in the templates.
+     */
+    key: string;
+    /**
+     * Display name of the field.
+     */
+    name: string;
+    /**
+     * Whether the value is a credential.
+     */
+    secret: boolean;
+    /**
+     * Set if several values can be entered, they are joined with this.
+     */
+    listDelimiter: null | string;
+    /**
+     * Set if only these values are possible.
+     */
+    choices: null | Array<string>;
+    /**
+     * What can be entered into a list, including the prefix of each kind of entry.
+     */
+    hint: null | string;
+};
+
+/**
  * Build commit/version/branch info for this service, sourced from devlooped/GitInfo at build time.
  */
 export type ServicesNotificationsGitInfoResponse = {
@@ -620,15 +676,15 @@ export type ServicesNotificationsGitInfoResponse = {
 
 export type ServicesNotificationsNotificationExtension = { id: string; name: string; type: ServicesNotificationsNotificationExtensionType };
 
-export type ServicesNotificationsNotificationExtensionType = 'Naprise' | 'Discord' | 'Gotify' | 'NtfySh' | 'Telegram';
+export type ServicesNotificationsNotificationExtensionType = 'Apprise' | 'Discord' | 'Gotify' | 'NtfySh' | 'Telegram';
 
 export type ServicesNotificationsPutExtensionRequest = { name?: string };
+
+export type ServicesNotificationsPutExtensionRequestAppriseServiceUrl = { serviceUrl: string; name: string };
 
 export type ServicesNotificationsPutExtensionRequestDiscord = { webhookId: string; webhookToken: string; name: string };
 
 export type ServicesNotificationsPutExtensionRequestGotify = { host: string; port: number | string; appToken: string; name: string };
-
-export type ServicesNotificationsPutExtensionRequestNapriseServiceUrl = { serviceUrl: string; name: string };
 
 export type ServicesNotificationsPutExtensionRequestNtfySh = {
     host: string;
@@ -1769,29 +1825,46 @@ export type PutNotificationsExtensionsResponses = {
 
 export type PutNotificationsExtensionsResponse = PutNotificationsExtensionsResponses[keyof PutNotificationsExtensionsResponses];
 
-export type PutNotificationsExtensionsNapriseData = {
-    body: ServicesNotificationsPutExtensionRequestNapriseServiceUrl;
+export type PutNotificationsExtensionsAppriseData = {
+    body: ServicesNotificationsPutExtensionRequestAppriseServiceUrl;
     path?: never;
     query?: never;
-    url: '/notifications/extensions/naprise';
+    url: '/notifications/extensions/apprise';
 };
 
-export type PutNotificationsExtensionsNapriseErrors = {
+export type PutNotificationsExtensionsAppriseErrors = {
     /**
      * Bad Request
      */
     400: unknown;
 };
 
-export type PutNotificationsExtensionsNapriseResponses = {
+export type PutNotificationsExtensionsAppriseResponses = {
     /**
      * OK
      */
     200: ServicesNotificationsNotificationExtension;
 };
 
-export type PutNotificationsExtensionsNapriseResponse =
-    PutNotificationsExtensionsNapriseResponses[keyof PutNotificationsExtensionsNapriseResponses];
+export type PutNotificationsExtensionsAppriseResponse =
+    PutNotificationsExtensionsAppriseResponses[keyof PutNotificationsExtensionsAppriseResponses];
+
+export type GetNotificationsExtensionsAppriseServicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/notifications/extensions/apprise/services';
+};
+
+export type GetNotificationsExtensionsAppriseServicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ServicesNotificationsAppriseService>;
+};
+
+export type GetNotificationsExtensionsAppriseServicesResponse =
+    GetNotificationsExtensionsAppriseServicesResponses[keyof GetNotificationsExtensionsAppriseServicesResponses];
 
 export type PutNotificationsExtensionsDiscordData = {
     body: ServicesNotificationsPutExtensionRequestDiscord;

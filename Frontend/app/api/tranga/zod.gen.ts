@@ -574,6 +574,33 @@ export const zServicesTasksWorker = z.object({
 export type ServicesTasksWorkerZodType = z.infer<typeof zServicesTasksWorker>;
 
 /**
+ * One value of a service URL.
+ */
+export const zServicesNotificationsAppriseServiceField = z.object({
+    key: z.string(),
+    name: z.string(),
+    secret: z.boolean(),
+    listDelimiter: z.nullable(z.string()),
+    choices: z.nullable(z.array(z.string())),
+    hint: z.nullable(z.string()),
+});
+
+export type ServicesNotificationsAppriseServiceFieldZodType = z.infer<typeof zServicesNotificationsAppriseServiceField>;
+
+/**
+ * A service Apprise can send notifications to.
+ */
+export const zServicesNotificationsAppriseService = z.object({
+    name: z.string(),
+    setupUrl: z.nullable(z.string()),
+    schemas: z.array(z.string()),
+    templates: z.array(z.string()),
+    fields: z.array(zServicesNotificationsAppriseServiceField),
+});
+
+export type ServicesNotificationsAppriseServiceZodType = z.infer<typeof zServicesNotificationsAppriseService>;
+
+/**
  * Build commit/version/branch info for this service, sourced from devlooped/GitInfo at build time.
  */
 export const zServicesNotificationsGitInfoResponse = z.object({
@@ -587,7 +614,7 @@ export const zServicesNotificationsGitInfoResponse = z.object({
 
 export type ServicesNotificationsGitInfoResponseZodType = z.infer<typeof zServicesNotificationsGitInfoResponse>;
 
-export const zServicesNotificationsNotificationExtensionType = z.enum(['Naprise', 'Discord', 'Gotify', 'NtfySh', 'Telegram']);
+export const zServicesNotificationsNotificationExtensionType = z.enum(['Apprise', 'Discord', 'Gotify', 'NtfySh', 'Telegram']);
 
 export type ServicesNotificationsNotificationExtensionTypeZodType = z.infer<typeof zServicesNotificationsNotificationExtensionType>;
 
@@ -602,6 +629,12 @@ export type ServicesNotificationsNotificationExtensionZodType = z.infer<typeof z
 export const zServicesNotificationsPutExtensionRequest = z.object({ name: z.optional(z.string()) });
 
 export type ServicesNotificationsPutExtensionRequestZodType = z.infer<typeof zServicesNotificationsPutExtensionRequest>;
+
+export const zServicesNotificationsPutExtensionRequestAppriseServiceUrl = z.object({ serviceUrl: z.string(), name: z.string() });
+
+export type ServicesNotificationsPutExtensionRequestAppriseServiceUrlZodType = z.infer<
+    typeof zServicesNotificationsPutExtensionRequestAppriseServiceUrl
+>;
 
 export const zServicesNotificationsPutExtensionRequestDiscord = z.object({
     webhookId: z.string(),
@@ -627,12 +660,6 @@ export const zServicesNotificationsPutExtensionRequestGotify = z.object({
 });
 
 export type ServicesNotificationsPutExtensionRequestGotifyZodType = z.infer<typeof zServicesNotificationsPutExtensionRequestGotify>;
-
-export const zServicesNotificationsPutExtensionRequestNapriseServiceUrl = z.object({ serviceUrl: z.string(), name: z.string() });
-
-export type ServicesNotificationsPutExtensionRequestNapriseServiceUrlZodType = z.infer<
-    typeof zServicesNotificationsPutExtensionRequestNapriseServiceUrl
->;
 
 export const zServicesNotificationsPutExtensionRequestNtfySh = z.object({
     host: z.string(),

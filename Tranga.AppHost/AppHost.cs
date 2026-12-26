@@ -185,9 +185,24 @@ IResourceBuilder<ProjectResource> mangaService = builder.AddProject<Services_Man
         .WithDockerfile("..", "Services.Manga/Dockerfile")
         .WithBuildSecret("sixlabors_lic", sixLaborsLicenseKey));
 
+// Delivers the notifications for services-notifications, through its stateless /notify endpoint. It has no
+// authentication by default, so it stays internal: no published port and no gateway route.
+IResourceBuilder<ContainerResource> apprise = builder.AddContainer("apprise", "caronc/apprise", "2.4.0")
+    .WithHttpEndpoint(name: "http", targetPort: 8000)
+    .WithEnvironment("APPRISE_STATEFUL_MODE", "disabled")
+    .WithEnvironment("APPRISE_ADMIN", "no")
+    .WithEnvironment("APPRISE_WORKER_COUNT", "1")
+    .PublishAsDockerComposeService((resource, service) =>
+    {
+        service.Name = "apprise";
+        service.Networks = ["tranga"];
+        service.Restart = "on-failure:3";
+    });
+
 IResourceBuilder<ProjectResource> notificationsService = builder.AddProject<Services_Notifications>("services-notifications")
     .WaitFor(rabbitmq)
     .WaitFor(db)
+    .WaitFor(apprise)
     .WithReference(db)
     .WithReference(rabbitmq)
     .WithEnvironment(context =>
@@ -203,16 +218,20 @@ IResourceBuilder<ProjectResource> notificationsService = builder.AddProject<Serv
         context.EnvironmentVariables["RABBITMQ_PASSWORD"] = rabbitPassword.Resource.GetValueAsync(CancellationToken.None).Result;
         context.EnvironmentVariables["UseAuth"] = useAuth.Resource;
         context.EnvironmentVariables["AUTH_SIGNING_KEY"] = authSigningKey.Resource;
+        context.EnvironmentVariables["APPRISE_URL"] = apprise.GetEndpoint("http");
     })
     .PublishAsDockerComposeService((resource, service) =>
     {
         service.Name = "services-notifications";
         service.Networks = ["tranga"];
         service.Image = "ghcr.io/c9glax/tranga-services_notifications:external-connectors";
+        // Lets APPRISE_URL in .env point to another apprise-api instance than the bundled one.
+        service.Environment["APPRISE_URL"] = "${APPRISE_URL:-http://apprise:8000}";
         service.DependsOn = new()
         {
             { "tranga-pg", new ServiceDependency(){ Condition = "service_healthy" } },
-            { "messaging", new ServiceDependency(){ Condition = "service_healthy" } }
+            { "messaging", new ServiceDependency(){ Condition = "service_healthy" } },
+            { "apprise", new ServiceDependency(){ Condition = "service_started" } }
         };
         service.Restart = "on-failure:3";
     })
