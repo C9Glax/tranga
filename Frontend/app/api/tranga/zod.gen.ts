@@ -7,6 +7,7 @@ export const zServicesMangaBehaviorSettings = z.object({
     allowNsfwLocked: z.boolean(),
     chapterNamingScheme: z.string(),
     chapterNamingSchemeLocked: z.boolean(),
+    downloadLanguage: z.string(),
 });
 
 export type ServicesMangaBehaviorSettingsZodType = z.infer<typeof zServicesMangaBehaviorSettings>;
@@ -141,9 +142,14 @@ export type ServicesMangaMetadataExtensionsListZodType = z.infer<typeof zService
 export const zServicesMangaPatchBehaviorSettingsRequest = z.object({
     allowNsfw: z.nullish(z.boolean()),
     chapterNamingScheme: z.nullish(z.string()),
+    downloadLanguage: z.nullish(z.string()),
 });
 
 export type ServicesMangaPatchBehaviorSettingsRequestZodType = z.infer<typeof zServicesMangaPatchBehaviorSettingsRequest>;
+
+export const zServicesMangaPatchMangaDownloadLanguageRequest = z.object({ downloadLanguage: z.nullable(z.string()) });
+
+export type ServicesMangaPatchMangaDownloadLanguageRequestZodType = z.infer<typeof zServicesMangaPatchMangaDownloadLanguageRequest>;
 
 export const zServicesMangaPatchMangaDownloadLinkRequest = z.object({
     matched: z.boolean(),
@@ -228,6 +234,7 @@ export type ServicesMangaMetadataZodType = z.infer<typeof zServicesMangaMetadata
 export const zServicesMangaManga = z.object({
     mangaId: z.uuid(),
     monitored: z.boolean(),
+    downloadLanguage: z.nullish(z.string()),
     metadataEntry: z.nullish(zServicesMangaMetadata),
     downloadLinks: z.nullish(z.array(zServicesMangaDownloadLink)),
 });

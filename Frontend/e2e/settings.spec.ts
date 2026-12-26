@@ -7,7 +7,24 @@ test('shows the appearance settings', async ({ page }) => {
     await screenshot(page, 'settings-appearance');
 });
 
-const behaviorSettings = { allowNsfw: false, allowNsfwLocked: false, chapterNamingScheme: 'Ch. %C', chapterNamingSchemeLocked: false };
+const behaviorSettings = {
+    allowNsfw: false,
+    allowNsfwLocked: false,
+    chapterNamingScheme: 'Ch. %C',
+    chapterNamingSchemeLocked: false,
+    downloadLanguage: 'en',
+};
+
+test('sets the download language', async ({ page }) => {
+    await page.route('**/api/mangas/settings/behavior', (route) => route.fulfill({ json: behaviorSettings }));
+    await visit(page, '/settings');
+    await page.getByRole('tab', { name: 'Behavior' }).click();
+
+    const request = page.waitForRequest((r) => r.method() === 'PATCH');
+    await page.getByLabel('Download language').click();
+    await page.getByRole('option', { name: 'German', exact: true }).click();
+    expect((await request).postDataJSON()).toEqual({ downloadLanguage: 'de' });
+});
 
 test('saves the chapter naming scheme', async ({ page }) => {
     await page.route('**/api/mangas/settings/behavior', (route) => route.fulfill({ json: behaviorSettings }));

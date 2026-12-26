@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { featured, mangas, searchResults, tasks } from './data';
-import { expect, screenshot, test, visit } from './test';
+import { expect, screenshot, test, toasts, visit } from './test';
 
 const mangaUrl = `/manga/${featured.mangaId}`;
 
@@ -77,6 +77,17 @@ test.describe('light mode', () => {
         await expectMangaPage(page);
         await screenshot(page, 'manga-light');
     });
+});
+
+test('overrides the download language of a manga', async ({ page }) => {
+    await page.route(`**/api/mangas/${featured.mangaId}/downloadLanguage`, (route) => route.fulfill({ json: {} }));
+    await visit(page, mangaUrl);
+
+    const request = page.waitForRequest((r) => r.method() === 'PATCH');
+    await page.getByLabel('Download language').click();
+    await page.getByRole('option', { name: 'German', exact: true }).click();
+    expect((await request).postDataJSON()).toEqual({ downloadLanguage: 'de' });
+    await expect(toasts(page).filter({ hasText: 'Download language changed' })).toBeVisible();
 });
 
 test('searches the metadata sources', async ({ page, api }) => {
