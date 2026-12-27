@@ -18,22 +18,38 @@
         </template>
 
         <template #currentTask-cell="{ row }">
-            <div v-if="row.original.currentTaskId" class="flex gap-1 items-center flex-wrap">
-                <UTooltip :text="row.original.currentTaskId">
-                    <UBadge
-                        :icon="
-                            currentTask(row.original)?.taskType === 'PeriodicTask'
-                                ? 'i-lucide-repeat'
-                                : 'i-lucide-line-dot-right-horizontal'
-                        "
-                        :label="
-                            currentTask(row.original) ? taskTypeLabel(currentTask(row.original)!.taskTypeName) : $t('workers.unknownTask')
-                        "
-                        variant="subtle"
-                        color="neutral" />
-                </UTooltip>
-                <TasksMangaCell v-if="currentTaskManga(row.original)" :manga="currentTaskManga(row.original)!" />
-                <TasksChapterCell v-if="currentTaskChapter(row.original)" :chapter="currentTaskChapter(row.original)!" />
+            <!-- The negative margin covers the padding of the table cell, so all of it can be clicked. -->
+            <div
+                v-if="row.original.currentTaskId"
+                class="flex gap-2 items-center justify-between -m-4 p-4 cursor-pointer"
+                @click="openTask($event, row.original.currentTaskId)">
+                <div class="flex gap-1 items-center flex-wrap">
+                    <UTooltip :text="row.original.currentTaskId">
+                        <UBadge
+                            :icon="
+                                currentTask(row.original)?.taskType === 'PeriodicTask'
+                                    ? 'i-lucide-repeat'
+                                    : 'i-lucide-line-dot-right-horizontal'
+                            "
+                            :label="
+                                currentTask(row.original)
+                                    ? taskTypeLabel(currentTask(row.original)!.taskTypeName)
+                                    : $t('workers.unknownTask')
+                            "
+                            variant="subtle"
+                            color="neutral" />
+                    </UTooltip>
+                    <TasksMangaCell v-if="currentTaskManga(row.original)" :manga="currentTaskManga(row.original)!" />
+                    <TasksChapterCell v-if="currentTaskChapter(row.original)" :chapter="currentTaskChapter(row.original)!" />
+                </div>
+                <UButton
+                    :to="`/tasks/${row.original.currentTaskId}`"
+                    :aria-label="$t('workers.openTaskLog')"
+                    :title="$t('workers.openTaskLog')"
+                    icon="i-lucide-scroll-text"
+                    color="neutral"
+                    variant="outline"
+                    square />
             </div>
             <span v-else class="text-dimmed">-</span>
         </template>
@@ -72,6 +88,11 @@ const currentTaskManga = (worker: ServicesTasksWorker) => {
 const currentTaskChapter = (worker: ServicesTasksWorker) => {
     const task = currentTask(worker);
     return task && 'chapter' in task ? task.chapter : undefined;
+};
+
+// Links in the cell (the manga, the log button) keep their own target.
+const openTask = (event: MouseEvent, taskId: string) => {
+    if (!(event.target as Element).closest('a, button')) navigateTo(`/tasks/${taskId}`);
 };
 
 const statusOrder: Record<ServicesTasksWorker['status'], number> = { Busy: 0, Retiring: 1, Idle: 2 };

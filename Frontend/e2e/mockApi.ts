@@ -5,7 +5,7 @@
 import type { BrowserContext, Request } from '@playwright/test';
 import type { ServicesMangaSelectorDownloaderDefinition, ServicesMangaStepTestResult } from '../app/api/tranga/types.gen';
 import weebCentral from '../../Extensions/Custom/Examples/weebcentral.json' with { type: 'json' };
-import { chapters, covers, downloadExtensions, downloadLinks, mangas, metadataExtensions, searchResults, tasks } from './data';
+import { chapters, covers, downloadExtensions, downloadLinks, mangas, metadataExtensions, searchResults, tasks, workers } from './data';
 
 const searchTest: ServicesMangaStepTestResult = {
     requestUrl: 'https://weebcentral.com/search/data?text=lantern&limit=32&offset=0&display_mode=Full%20Display',
@@ -89,6 +89,7 @@ export async function mockApi(context: BrowserContext, origin: string) {
         'GET /libraries': () => [],
         'GET /libraries/mappings/{id}': () => [],
         'GET /tasks': () => tasks,
+        'GET /tasks/workers': () => workers,
         'GET /tasks/{id}': (_, taskId) => tasks.find((t) => t.taskId === taskId),
         'GET /tasks/{id}/logs': () => [],
         'GET /mangas/gitinfo': () => gitInfo,

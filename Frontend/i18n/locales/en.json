@@ -346,6 +346,7 @@
             "Idle": "Idle"
         },
         "unknownTask": "Unknown task",
+        "openTaskLog": "Open task log",
         "columns": {
             "worker": "Worker",
             "status": "Status",
