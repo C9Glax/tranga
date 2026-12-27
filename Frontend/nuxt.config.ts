@@ -45,7 +45,11 @@ export default defineNuxtConfig({
         public: {
             api: { baseUrl: '' },
             // The Docker image is built without .git, there these come from build args (see Dockerfile).
-            appVersion: process.env.GIT_VERSION || gitInfo?.semverString || gitInfo?.raw || 'unknown',
+            // git describe appends the commit hash ("1.5-12-gabc1234"), it has its own column
+            appVersion: (process.env.GIT_VERSION || gitInfo?.semverString || gitInfo?.raw || 'unknown').replace(
+                /[-.]g[0-9a-f]+(?=-dirty$|$)/,
+                '',
+            ),
             // git-describe prefixes the hash with "g"
             appCommit: process.env.GIT_COMMIT || gitInfo?.hash?.replace(/^g/, '').slice(0, 8) || 'unknown',
             appBranch: process.env.GIT_BRANCH || gitBranch || 'unknown',
