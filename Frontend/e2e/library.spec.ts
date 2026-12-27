@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { ServicesMangaMetadata } from '../app/api/tranga/types.gen';
 import { featured, mangas, searchResults, tasks } from './data';
 import { expect, screenshot, test, toasts, visit } from './test';
 
@@ -88,6 +89,26 @@ test('overrides the download language of a manga', async ({ page }) => {
     await page.getByRole('option', { name: 'German', exact: true }).click();
     expect((await request).postDataJSON()).toEqual({ downloadLanguage: 'de' });
     await expect(toasts(page).filter({ hasText: 'Download language changed' })).toBeVisible();
+});
+
+test('can scroll to "Use as Source" below a long title and description', async ({ page }) => {
+    const metadata: ServicesMangaMetadata = featured.metadataEntry!;
+    const url: string = `**/api/mangas/metadata/${metadata.metadataId}`;
+    const long: Partial<ServicesMangaMetadata> = {
+        series: 'A very long title '.repeat(30),
+        summary: 'A very long summary.\n\n'.repeat(100),
+    };
+    await page.route(url, (route) => route.fulfill({ json: { ...metadata, ...long } }));
+    // not the source of the manga yet, so the page offers to make it one
+    await page.route(`${url}/manga`, (route) => route.fulfill({ status: 404 }));
+    await visit(page, `/metadata/${metadata.metadataId}`);
+    await expect(page.getByText('A very long summary.').first()).toBeVisible();
+
+    // scroll like a user does: scrollIntoView would also move what is clipped and cannot be scrolled
+    const { width, height }: { width: number; height: number } = page.viewportSize()!;
+    await page.mouse.move(width / 2, height / 2);
+    await page.mouse.wheel(0, 100_000);
+    await expect(page.getByRole('button', { name: 'Use as Source for Manga' })).toBeInViewport();
 });
 
 test('searches the metadata sources', async ({ page, api }) => {

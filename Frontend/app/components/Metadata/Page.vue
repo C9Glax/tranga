@@ -1,6 +1,11 @@
 <template>
     <TrangaPage :manga-id="mangaId">
-        <UPageCTA v-bind="$props" :links="links" orientation="horizontal" :ui="{ container: 'py-6 sm:py-8 lg:py-8' }" class="w-full h-max">
+        <UPageCTA
+            v-bind="$props"
+            :links="links"
+            orientation="horizontal"
+            :ui="{ container: 'py-6 sm:py-8 lg:py-8' }"
+            class="w-full shrink-0">
             <template #title>
                 <div class="flex flex-row gap-2 items-baseline">
                     <p v-if="$props.title">{{ $props.title }}</p>
