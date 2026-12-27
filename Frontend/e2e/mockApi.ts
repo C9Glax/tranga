@@ -5,7 +5,7 @@
 import type { BrowserContext, Request } from '@playwright/test';
 import type { ServicesMangaSelectorDownloaderDefinition, ServicesMangaStepTestResult } from '../app/api/tranga/types.gen';
 import weebCentral from '../../Extensions/Custom/Examples/weebcentral.json' with { type: 'json' };
-import { covers, downloadExtensions, downloadLinks, mangas, metadataExtensions, searchResults, tasks } from './data';
+import { chapters, covers, downloadExtensions, downloadLinks, mangas, metadataExtensions, searchResults, tasks } from './data';
 
 const searchTest: ServicesMangaStepTestResult = {
     requestUrl: 'https://weebcentral.com/search/data?text=lantern&limit=32&offset=0&display_mode=Full%20Display',
@@ -47,7 +47,7 @@ export async function mockApi(context: BrowserContext, origin: string) {
         'GET /mangas': () => mangas,
         'GET /mangas/{id}': (_, mangaId) => mangas.find((m) => m.mangaId === mangaId),
         'GET /mangas/{id}/downloadLinks': (_, mangaId) => downloadLinks.filter((l) => l.mangaId === mangaId),
-        'GET /mangas/{id}/chapters': () => [],
+        'GET /mangas/{id}/chapters': (_, mangaId) => chapters.filter((c) => c.mangaId === mangaId),
         'GET /mangas/{id}/metadata/related': () => [],
         'POST /mangas/search/{id}/downloadLinks': () => [],
         'GET /mangas/metadata/{id}': (_, metadataId) => mangas.find((m) => m.metadataEntry!.metadataId === metadataId)?.metadataEntry,

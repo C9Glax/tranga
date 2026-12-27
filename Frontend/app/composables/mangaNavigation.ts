@@ -28,7 +28,6 @@ export function useMangaNavigation(mangaId: MaybeRefOrGetter<string | undefined>
             { label: t('manga.nav.metadataEntries'), to: `/manga/${id}/metadataEntries`, icon: 'i-lucide-list' },
             { label: t('manga.nav.tasks'), to: `/tasks?manga=${id}`, icon: 'i-lucide-biceps-flexed' },
             { label: t('manga.nav.downloads'), to: `/manga/${id}/downloads`, icon: 'i-lucide-cloud-download' },
-            { label: t('common.chapters'), to: `/manga/${id}/chapters`, icon: 'i-lucide-list-checks' },
             ...(libraryMappings.value ?? []).map((mapping): NavigationMenuItem => ({
                 label: t('manga.viewInLibrary'),
                 to: mapping.seriesUrl,
