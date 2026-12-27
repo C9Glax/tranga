@@ -11,6 +11,7 @@ import type {
     ServicesMangaMetadataExtension,
     ServicesTasksTask,
     ServicesTasksTaskState,
+    ServicesTasksWorker,
 } from '../app/api/tranga/types.gen';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -169,4 +170,16 @@ export const tasks: ServicesTasksTask[] = [
     periodicTask(1, 'PeriodicMangaChapterFetcherTask', 5, '03:00:00'),
     periodicTask(2, 'MissingChapterScanTask', 2, '00:10:00'),
     periodicTask(3, 'DbFileCleanupTask', 20, '01:00:00'),
+];
+
+export const workers: ServicesTasksWorker[] = [
+    {
+        workerId: id(801),
+        status: 'Busy',
+        currentTaskId: tasks[0]!.taskId,
+        currentTaskTypeId: tasks[0]!.taskTypeId,
+        startedAt: '2026-01-01T00:00:00Z',
+        lastHeartbeat: '2026-01-01T00:00:00Z',
+    },
+    { workerId: id(802), status: 'Idle', startedAt: '2026-01-01T00:00:00Z', lastHeartbeat: '2026-01-01T00:00:00Z' },
 ];
