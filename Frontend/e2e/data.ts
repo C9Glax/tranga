@@ -5,6 +5,7 @@
 import type {
     ServicesMangaDownloadExtension,
     ServicesMangaManga,
+    ServicesMangaMangaChapter,
     ServicesMangaMangaDownloadLink,
     ServicesMangaMetadata,
     ServicesMangaMetadataExtension,
@@ -111,6 +112,27 @@ export const downloadLinks: ServicesMangaMangaDownloadLink[] = [
         coverId: id(101),
         nsfw: false,
     },
+];
+
+const chapter = (n: number, number: string, title: string, daysAgo: number): ServicesMangaMangaChapter => ({
+    mangaId: featured.mangaId,
+    chapterId: id(700 + n),
+    volume: '2',
+    number,
+    title,
+    // relative to when the answer is sent, like the tasks' `lastRun`
+    get releaseDate() {
+        return new Date(Date.now() - daysAgo * 86_400_000).toISOString();
+    },
+    sourceUrl: 'https://example.com',
+    isDownloaded: n === 0,
+});
+
+/** The last two are the ones the download tasks are about. */
+export const chapters: ServicesMangaMangaChapter[] = [
+    chapter(0, '11', 'Low Tide', 15),
+    chapter(1, '12', 'The Shifting Shore', 8),
+    chapter(2, '13', 'Salt on the Map', 1),
 ];
 
 export const searchResults: ServicesMangaMetadata[] = [

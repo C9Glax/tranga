@@ -33,6 +33,7 @@
                     :to="downloadLink.url ?? undefined"
                     target="_blank"
                     :ui="{ description: 'truncate h-lh max-w-24' }" />
+                <!-- the arrow keys are the input's: a carousel around the card would scroll on them -->
                 <UFieldGroup v-if="mDl">
                     <UButton
                         v-if="!mDl.matched"
@@ -43,6 +44,8 @@
                     <UButton v-if="mDl.matched" variant="outline" :label="$t('downloadLinks.unmatch')" @click="updateMatch(false)" />
                     <UInputNumber
                         :default-value="mDl.priority as number"
+                        @keydown.left.stop
+                        @keydown.right.stop
                         @update:model-value="(v: number | undefined) => updateMatch(undefined, v)" />
                 </UFieldGroup>
             </div>
